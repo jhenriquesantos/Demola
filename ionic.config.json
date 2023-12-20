@@ -1,0 +1,7 @@
+{
+  "name": "Data",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react"
+}

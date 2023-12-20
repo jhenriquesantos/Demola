@@ -1,0 +1,38 @@
+/* src/styles.css */
+
+/* Adicione estilos personalizados para o calendário */
+.custom-calendar {
+    background-color: #000; /* Fundo preto */
+    color: #fff; /* Texto branco */
+  }
+  
+  /* Estilize o texto dos dias da semana (domingo a sábado) */
+  .react-calendar__month-view__weekdays__weekday {
+    color: #fff; /* Texto branco */
+  }
+  
+  /* Estilize o texto dos números dos dias */
+  .react-calendar__tile {
+    color: #fff; /* Texto branco */
+  }
+  
+  /* Estilize o fundo dos números dos dias */
+  .react-calendar__month-view__days__day--neighboringMonth {
+    background-color: #333; /* Fundo mais escuro para dias do mês anterior/próximo */
+  }
+  
+  /* Estilize o fundo do número do dia selecionado */
+  .react-calendar__tile--active {
+    background-color: #555; /* Fundo mais escuro para o dia selecionado */
+  }
+  
+  /* Estilize o fundo do número do dia hoje */
+  .react-calendar__tile--now {
+    background-color: #777; /* Fundo mais escuro para o dia atual */
+  }
+
+  .custom-calendar .event-marker {
+    background-color: #af3c3c; /* Defina a cor de fundo desejada */
+    color: #fff; /* Defina a cor do texto desejada */
+    border-radius: 50%; /* Adicione borda arredondada se desejar */
+  }

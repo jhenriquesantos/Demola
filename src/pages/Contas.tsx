@@ -1,0 +1,146 @@
+// Importe as dependências necessárias
+import React, { useState, useEffect } from 'react';
+import {
+  IonContent,
+  IonPage,
+  IonList,
+  IonItem,
+  IonLabel,
+  IonToolbar,
+  IonTitle,
+  IonHeader,
+  IonButtons,
+  IonMenuButton,
+  IonSelect,
+  IonSelectOption,
+  IonCard,
+  IonCardContent,
+  IonText,
+} from '@ionic/react';
+
+// Componente funcional que representa a página
+const Contas: React.FC = () => {
+  // Dados fictícios de despesas municipais com informação de mês
+  const despesas = [
+    { id: 1, categoria: 'Educação', valor: 5000, subitens: ['Salários de Professores', 'Material Didático'], mes: 'Janeiro' },
+    { id: 2, categoria: 'Saúde', valor: 8000, subitens: ['Operação de Hospitais', 'Programas de Saúde'], mes: 'Fevereiro' },
+    { id: 3, categoria: 'Infraestrutura', valor: 12000, subitens: ['Manutenção de Estradas', 'Redes de Água e Esgoto'], mes: 'Janeiro' },
+    { id: 4, categoria: 'Segurança Pública', valor: 7500, subitens: ['Salários de Policiais', 'Manutenção de Veículos'], mes: 'Fevereiro' },
+    { id: 5, categoria: 'Assistência Social', valor: 6000, subitens: ['Programas de Assistência Social', 'Abrigos'], mes: 'Janeiro' },
+    { id: 6, categoria: 'Cultura', valor: 3000, subitens: ['Eventos Culturais', 'Apoio a Artistas Locais'], mes: 'Março' },
+    { id: 7, categoria: 'Desporto', valor: 4000, subitens: ['Manutenção de Instalações Esportivas', 'Apoio a Atletas'], mes: 'Abril' },
+    { id: 8, categoria: 'Meio Ambiente', valor: 6000, subitens: ['Campanhas de Sustentabilidade', 'Reflorestamento'], mes: 'Maio' },
+    { id: 9, categoria: 'Turismo', valor: 4500, subitens: ['Promoção Turística', 'Manutenção de Pontos Turísticos'], mes: 'Junho' },
+    { id: 10, categoria: 'Finanças', valor: 7000, subitens: ['Despesas Administrativas', 'Treinamento de Funcionários'], mes: 'Julho' },
+    { id: 11, categoria: 'Transporte', valor: 5500, subitens: ['Manutenção de Transporte Público', 'Melhorias em Rodovias'], mes: 'Agosto' },
+    // Excluí dezembro, conforme solicitado
+  
+    // Exemplos adicionais para cada mês
+    { id: 12, categoria: 'Educação', valor: 5500, subitens: ['Cursos Online', 'Aquisição de Livros'], mes: 'Janeiro' },
+    { id: 13, categoria: 'Saúde', valor: 7200, subitens: ['Vacinação', 'Campanhas de Prevenção'], mes: 'Fevereiro' },
+    { id: 14, categoria: 'Infraestrutura', valor: 11000, subitens: ['Ampliação de Parques', 'Iluminação Pública'], mes: 'Março' },
+    { id: 15, categoria: 'Segurança Pública', valor: 7800, subitens: ['Treinamento de Bombeiros', 'Equipamentos de Segurança'], mes: 'Abril' },
+    { id: 16, categoria: 'Assistência Social', valor: 6200, subitens: ['Apoio a Moradores de Rua', 'Cestas Básicas'], mes: 'Maio' },
+    { id: 17, categoria: 'Cultura', valor: 3200, subitens: ['Exposições Artísticas', 'Patrocínio a Eventos Culturais'], mes: 'Junho' },
+    { id: 18, categoria: 'Desporto', valor: 4200, subitens: ['Patrocínio a Clubes Locais', 'Eventos Esportivos'], mes: 'Julho' },
+    { id: 19, categoria: 'Meio Ambiente', valor: 5800, subitens: ['Coleta Seletiva', 'Proteção de Áreas Verdes'], mes: 'Agosto' },
+      // Despesas para os meses em falta
+  { id: 21, categoria: 'Educação', valor: 5200, subitens: ['Cursos de Capacitação', 'Compra de Equipamentos'], mes: 'Setembro' },
+  { id: 20, categoria: 'Saúde', valor: 7800, subitens: ['Campanhas de Vacinação', 'Aquisição de Medicamentos'], mes: 'Outubro' },
+  { id: 22, categoria: 'Infraestrutura', valor: 11000, subitens: ['Reparo de Pontes', 'Construção de Ciclovias'], mes: 'Novembro' },
+  { id: 23, categoria: 'Segurança Pública', valor: 7200, subitens: ['Equipamentos de Proteção', 'Treinamento de Agentes'], mes: 'Setembro' },
+  { id: 24, categoria: 'Assistência Social', valor: 6400, subitens: ['Programas de Apoio a Idosos', 'Atendimento Psicossocial'], mes: 'Outubro' },
+  { id: 25, categoria: 'Cultura', valor: 3500, subitens: ['Festivais de Arte', 'Apoio a Grupos Culturais'], mes: 'Novembro' },
+  ];
+
+  const todosOsMeses = [
+    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+  ];
+
+  const [selectedMonth, setSelectedMonth] = useState<string | undefined>('Janeiro');
+
+  // Função para formatar o valor em moeda
+  const formatarMoeda = (valor: number) => {
+    return valor.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' });
+  };
+
+  // Função para filtrar despesas com base no mês selecionado
+  const despesasFiltradas = selectedMonth
+    ? despesas.filter((despesa) => despesa.mes === selectedMonth)
+    : despesas;
+
+  // Função para calcular o total de gastos do mês selecionado
+  const calcularTotalGastosDoMesSelecionado = () => {
+    return despesasFiltradas.reduce((total, despesa) => total + despesa.valor, 0);
+  };
+
+  useEffect(() => {
+    // Aqui você pode adicionar lógica adicional que precisa ser executada quando o mês é alterado.
+    console.log(`Mês selecionado: ${selectedMonth}`);
+  }, [selectedMonth]);
+
+  return (
+    <IonPage>
+      <IonHeader>
+        <IonToolbar>
+          <IonButtons slot="start">
+            <IonMenuButton />
+          </IonButtons>
+          <IonTitle>Despesas do Município</IonTitle>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent fullscreen>
+        <IonList>
+          <IonItem>
+            <IonLabel>Mês:</IonLabel>
+            <IonSelect
+              value={selectedMonth}
+              placeholder="Selecione um mês"
+              onIonChange={(e) => setSelectedMonth(e.detail.value)}
+            >
+              {todosOsMeses.map((mes) => (
+                <IonSelectOption key={mes} value={mes}>
+                  {mes}
+                </IonSelectOption>
+              ))}
+            </IonSelect>
+          </IonItem>
+
+          {despesasFiltradas.map((despesa) => (
+            <IonCard key={despesa.id}>
+              <IonCardContent>
+                <IonLabel>
+                  <h2>{despesa.categoria}</h2>
+                  <p>{formatarMoeda(despesa.valor)}</p>
+                  
+                  <ul>
+                    {despesa.subitens.map((subitem, index) => (
+                      <li key={index}>{subitem}</li>
+                    ))}
+                  </ul>
+                  <p><strong>Mês:</strong> {despesa.mes}</p>
+                </IonLabel>
+              </IonCardContent>
+            </IonCard>
+          ))}
+
+          {/* Adicionar um elemento para exibir o total de gastos do mês */}
+          {selectedMonth && (
+            <IonCard>
+              <IonCardContent>
+                <IonLabel>
+                  <h2>Total de Gastos em {selectedMonth}</h2>
+                  <IonText color="success">
+                    <p>{formatarMoeda(calcularTotalGastosDoMesSelecionado())}</p>
+                  </IonText>
+                </IonLabel>
+              </IonCardContent>
+            </IonCard>
+          )}
+        </IonList>
+      </IonContent>
+    </IonPage>
+  );
+};
+
+export default Contas;
