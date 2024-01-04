@@ -77,7 +77,12 @@ const appPages: AppPage[] = [
     iosIcon: calendarOutline,
     mdIcon: calendarSharp
   },
- 
+  {
+    title: 'Servicos',
+    url: '/Servicos',
+    iosIcon: calendarOutline,
+    mdIcon: calendarSharp
+  },
  
 ];
 
@@ -103,14 +108,11 @@ const Menu: React.FC = () => {
             </IonMenuToggle>
           ))}
           
-          {/* Adicionando a nota com o nome João */}
+        
          
         </IonList>
 
-        {/* Adicionando João abaixo de tudo */}
-        <IonNote className="joao-note">João Santos nº20378</IonNote>
-        <IonNote className="joao-note">Rita Pinto nº19536</IonNote>
-        <IonNote className="joao-note">Edgar Fernandes nº20378</IonNote>
+      
       </IonContent>
     </IonMenu>
   );
