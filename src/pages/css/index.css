@@ -1,0 +1,25 @@
+.slider-image {
+    border: 2px solid #ddd; /* Cor e largura da borda desejada */
+    border-radius: 8px; /* Raio das bordas para um visual arredondado (opcional) */
+    overflow: hidden; /* Garante que a borda não ultrapasse a imagem */
+  }
+/* Adicione esta classe ao seu arquivo de estilo CSS ou diretamente no componente React */
+.slider-container {
+    width: 85%; /* Ajuste a largura conforme desejado, pode ser em porcentagem ou outras unidades relativas */
+    margin: 0 auto; /* Centraliza o slider na página (opcional) */
+  }
+  .image-container {
+    width: 85%; /* Ajuste a largura conforme desejado, pode ser em porcentagem ou outras unidades relativas */
+    margin: 0 auto;
+  display: block;
+  }
+  /* Adicione uma media query para ajustar o layout em telas menores */
+  @media (max-width: 768px) {
+    .slider-container {
+      width: 85%;
+    }
+  }
+
+  .selected-card {
+    background-color: #e0e0e0; /* Cor de fundo para cards selecionados */
+  }

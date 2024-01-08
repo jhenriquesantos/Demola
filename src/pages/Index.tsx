@@ -1,121 +1,147 @@
 import React, { useState } from "react";
+import Slider from "react-slick";
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
+import Zoom from "react-medium-image-zoom";
+import './css/index.css';
+
 import {
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonMenuButton,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-  IonCard,
-  IonCardHeader,
-  IonCardTitle,
-  IonCardSubtitle,
-  IonCardContent,
+IonButtons,
+IonContent,
+IonHeader,
+IonMenuButton,
+IonPage,
+IonTitle,
+IonToolbar,
+IonCardHeader,
+IonCardTitle,
+IonCardSubtitle,
+IonCard,
+IonCardContent,
+IonText,
 } from "@ionic/react";
 
-const Index: React.FC = () => {
-  const [showDetails, setShowDetails] = useState<number | null>(null);
+interface NewsItem {
+title: string;
+subtitle: string;
+images: string[];
+description: string;
+data: string
 
-  const toggleDetails = (cardIndex: number) => {
-    setShowDetails((prevIndex) => (prevIndex === cardIndex ? null : cardIndex));
+}
+
+const Index: React.FC = () => {
+const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
+const [selectedCardIndex, setSelectedCardIndex] = useState<number | null>(null);
+
+const sliderSettings = {
+  dots: true,
+  infinite: true,
+  speed: 500,
+  slidesToShow: 1,
+  slidesToScroll: 1,
+  arrows: true, // Adicione esta linha para mostrar as setas
+};
+
+  const newsData: NewsItem[] = [
+  {
+  title: "BI Distrital – Viana do Castelo",
+  subtitle: "Infograma do observatório nacional (luta contra a pobreza)",
+  images: ["assets/info_2.png", "assets/info_1.png"],
+  description: "Infograma do observatório nacional (luta contra a pobreza)",
+  data: "20/12/2023 10:34"
+  },
+  {
+  title: "Notícia 2",
+  subtitle: "Infograma do observatório nacional (luta contra a pobreza)",
+  images: ["assets/info_1.png"],
+  description: "Descrição da Notícia 2",
+  data: "20/12/2023 10:34"
+  },
+  {
+  title: "Notícia 3",
+  subtitle: "Infograma do observatório nacional (luta contra a pobreza)",
+  images: ["assets/eolica.JPG"],
+  description: "Descrição da Notícia 3",
+  data: "20/12/2023 10:34"
+  },
+  {
+  title: "Notícia 4",
+  subtitle: "Infograma do observatório nacional (luta contra a pobreza)",
+  images: ["assets/estaleiros.jpg"],
+  description: "Descrição da Notícia 4",
+  data: "20/12/2023 10:34"
+  },
+  ];
+
+  const handleCardClick = (index: number) => {
+    setSelectedNews(newsData[index]);
+    setSelectedCardIndex(index);
   };
 
   return (
-    <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonButtons slot="start">
-            <IonMenuButton />
-          </IonButtons>
-          <IonTitle>Inicio Teste</IonTitle>
-        </IonToolbar>
-      </IonHeader>
+    <IonPage style={{ backgroundColor: "#f0f0f0" }}>
+    <IonHeader>
+      <IonToolbar>
+        <IonButtons slot="start">
+          <IonMenuButton />
+        </IonButtons>
+        <IonTitle>Inicio</IonTitle>
+      </IonToolbar>
+    </IonHeader>
 
-      <IonContent>
-        <IonCard color="primary">
+    <IonContent>
+      <h1 style={{ marginLeft: "28px" }}>
+        Notícias
+      </h1>
+
+      {selectedNews && selectedNews.images.length > 1 ? (
+  <div className="slider-container">
+    <Slider {...sliderSettings}>
+      {selectedNews.images.map((image, index) => (
+        <Zoom key={index}>
+          <div className="slider-card">
+            <img src={image} alt={selectedNews.title} style={{ width: "100%" }} />
+          </div>
+        </Zoom>
+      ))}
+    </Slider>
+  </div>
+      ) : (
+      selectedNews && (
+        
+          <Zoom>
+            <img src={selectedNews.images[0]} alt={selectedNews.title} className="image-container" />
+          </Zoom>
+       
+
+
+      )
+      )}
+
+      <div>
+        {newsData.map((news, index) => (
+        <IonCard
+        key={index}
+        onClick={() => handleCardClick(index)}
+        className={index === selectedCardIndex ? 'selected-card' : ''}
+      >
           <IonCardHeader>
-            <IonCardTitle>Infográficos</IonCardTitle>
-            <IonCardSubtitle>Observatório Nacional</IonCardSubtitle>
+            <IonCardTitle>{news.title}</IonCardTitle>
+            <IonCardSubtitle>{news.subtitle}</IonCardSubtitle>
           </IonCardHeader>
+          <IonCardContent>
 
-          <IonCardContent onClick={() => toggleDetails(1)}>
-            {showDetails === 1 ? "Ver Menos" : "Ver Mais"}
-            {showDetails === 1 && (
-              <div className="ion-align-items-center">
-                <img
-                  src={"assets/info_2.png"}
-                  className="member-photo"
-                  alt="Imagem"
-                />
-                <img
-                  src={"assets/info_1.png"}
-                  className="member-photo"
-                  alt="Imagem"
-                />
-              </div>
-            )}
+            <div style={{ textAlign: 'right', marginTop: '10px', color: '#888888', fontSize: '12px' }}>
+              {news.data}
+            </div>
           </IonCardContent>
         </IonCard>
-
-        <IonCard color="primary">
-          <IonCardHeader>
-            <IonCardTitle>Energias renováveis e sustentáveis</IonCardTitle>
-            <IonCardSubtitle>
-              Inovações para um Mundo Mais Limpo e Verde
-            </IonCardSubtitle>
-          </IonCardHeader>
-
-          <IonCardContent onClick={() => toggleDetails(2)}>
-            {showDetails === 2 ? "Ver Menos" : "Ver Mais"}
-            {showDetails === 2 && (
-              <div className="ion-align-items-center">
-                <img
-                  src={"assets/eolica.JPG"}
-                  className="member-photo"
-                  alt="Imagem"
-                />
-                <p>
-                  A primeira unidade Windfloat Atlantic – que tem a maior
-                  turbina eólica offshore do mundo numa plataforma flutuante –
-                  já é visível ao largo da costa de Viana do Castelo. O parque
-                  eólico flutuante que vai ser instalado a 20 km da costa de
-                  Viana do Castelo contará com três aerogeradores, cada um com
-                  uma potência de 8,4 megawatts e as plataformas serão dispostas
-                  em linha, todas à mesma latitude e afastadas entre si cerca de
-                  600m.
-                </p>
-              </div>
-            )}
-          </IonCardContent>
-        </IonCard>
-        <IonCard color="primary">
-          <IonCardHeader>
-            <IonCardTitle>Estaleiros</IonCardTitle>
-            <IonCardSubtitle>Da fundação à possivel extinção</IonCardSubtitle>
-          </IonCardHeader>
-
-          <IonCardContent onClick={() => toggleDetails(3)}>
-            {showDetails === 3 ? "Ver Menos" : "Ver Mais"}
-            {showDetails === 3 && (
-              <div className="ion-align-items-center">
-                <img
-                  src={"assets/estaleiros.jpg"}
-                  className="member-photo"
-                  alt="Imagem"
-                />
-                <p>
-                  Com 69 anos de existência, os ENVC construiram 220 navios
-                  militares,transporte de passageiros de mercadorias para todo o
-                  mundo{" "}
-                </p>
-              </div>
-            )}
-          </IonCardContent>
-        </IonCard>
-      </IonContent>
-    </IonPage>
+        ))}
+      </div>
+    </IonContent>
+  </IonPage>
   );
-};
+  };
 
-export default Index;
+  export default Index;
