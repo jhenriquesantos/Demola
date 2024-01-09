@@ -8,7 +8,6 @@ import {
   IonListHeader,
   IonMenu,
   IonMenuToggle,
-  IonNote,
 } from "@ionic/react";
 
 import { useLocation } from "react-router-dom";
@@ -23,7 +22,6 @@ import {
   calendarOutline,
   calendarSharp,
   documentOutline,
-  bookmarkOutline,
   walletOutline,
   walletSharp,
   chatbubblesSharp,
@@ -36,6 +34,9 @@ import {
   ribbonSharp,
   warningOutline,
   warningSharp,
+  barChartSharp,
+  car,
+  carSharp,
 } from "ionicons/icons";
 import "./Menu.css";
 
@@ -50,76 +51,73 @@ const appPages: AppPage[] = [
   {
     title: "Inicio",
     url: "/Index",
-    iosIcon: homeOutline,
+    iosIcon: homeSharp,
     mdIcon: homeSharp,
   },
   {
     title: "Informação",
     url: "/Informacao",
-    iosIcon: informationCircleOutline,
+    iosIcon: informationCircleSharp,
     mdIcon: informationCircleSharp,
   },
   {
     title: "Despesas",
     url: "/Contas",
-    iosIcon: walletOutline,
+    iosIcon: walletSharp,
     mdIcon: walletSharp,
   },
   {
     title: "Compromissos",
     url: "/Promessas",
-    iosIcon: ribbonOutline,
+    iosIcon: ribbonSharp,
     mdIcon: ribbonSharp,
   },
   {
     title: "Enviar Relatórios",
     url: "/Reports",
-    iosIcon: documentOutline,
+    iosIcon: documentSharp,
     mdIcon: documentSharp,
   },
   {
     title: "Listagem Relatórios",
     url: "/ReportsView",
-    iosIcon: folderOutline,
+    iosIcon: folderSharp,
     mdIcon: folderSharp,
   },
   {
     title: "Inqueritos",
     url: "/Inqueritos",
-    iosIcon: readerOutline,
+    iosIcon: readerSharp,
     mdIcon: readerSharp,
   },
   {
     title: "Fórum",
     url: "/Chat",
-    iosIcon: chatbubblesOutline,
+    iosIcon: chatbubblesSharp,
     mdIcon: chatbubblesSharp,
   },
   {
     title: "Eventos locais",
     url: "/Calendario",
-    iosIcon: calendarOutline,
+    iosIcon: calendarSharp,
     mdIcon: calendarSharp,
   },
   {
     title: "Servicos",
     url: "/Servicos",
-    iosIcon: calendarOutline,
-    mdIcon: calendarSharp,
+    iosIcon: carSharp,
+    mdIcon: carSharp,
   },
   {
     title: "Comparar",
     url: "/Comparar",
-    iosIcon: calendarOutline,
-    mdIcon: calendarSharp,
+    iosIcon: barChartSharp,
+    mdIcon: barChartSharp,
   },
 ];
 
-const labels = ["Family", "Friends", "Notes", "Work", "Travel", "Reminders"];
-
 const Menu: React.FC = () => {
   const location = useLocation();
-  // ... (o código anterior permanece inalterado)
 
   return (
     <IonMenu contentId="main" type="overlay">
