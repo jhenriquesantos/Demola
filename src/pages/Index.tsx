@@ -29,21 +29,7 @@ description: string;
 data: string
 
 }
-
-const Index: React.FC = () => {
-const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
-const [selectedCardIndex, setSelectedCardIndex] = useState<number | null>(null);
-
-const sliderSettings = {
-  dots: true,
-  infinite: true,
-  speed: 500,
-  slidesToShow: 1,
-  slidesToScroll: 1,
-  arrows: true, // Adicione esta linha para mostrar as setas
-};
-
-  const newsData: NewsItem[] = [
+const newsData: NewsItem[] = [
   {
   title: "BI Distrital – Viana do Castelo",
   subtitle: "Infograma do observatório nacional (luta contra a pobreza)",
@@ -66,6 +52,21 @@ const sliderSettings = {
   data: "02/01/2023 08:02"
   },
   ];
+  
+const Index: React.FC = () => {
+  const [selectedNews, setSelectedNews] = useState<NewsItem | null>(newsData[0]);
+  const [selectedCardIndex, setSelectedCardIndex] = useState<number | null>(0);
+
+const sliderSettings = {
+  dots: true,
+  infinite: true,
+  speed: 500,
+  slidesToShow: 1,
+  slidesToScroll: 1,
+  arrows: true, // Adicione esta linha para mostrar as setas
+};
+
+ 
 
   const handleCardClick = (index: number) => {
     setSelectedNews(newsData[index]);
