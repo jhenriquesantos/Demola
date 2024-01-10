@@ -19,10 +19,11 @@ import { checkmark, close, ellipsisHorizontal } from 'ionicons/icons';
 
 const Promessas: React.FC = () => {
   const [promises, setPromises] = useState([
-    { id: 1, data: 'até 18/12/2023', estado: 'Concluida', text: 'Construção de Novas Escolas', descricao: 'Compromisso de construir uma escola primária em uma determinada área onde a demanda por vagas escolares é alta.', completed: true },
-    { id: 2, data: 'até 8/02/2024', estado: 'Por resolver', text: 'Bolsas de Estudo e Apoio aos Estudantes', descricao: 'Promessa de criar programas de bolsas de estudo para estudantes de baixa renda e fornecer suporte financeiro adicional para materiais escolares e uniformes.', completed: false },
-    { id: 3, data: 'até 8/12/2023', estado: 'Em execução', text: 'Acesso à Educação Especial', descricao: 'Promessa de investir em recursos e estrutura para garantir que alunos com necessidades especiais tenham acesso adequado à educação inclusiva.', completed: false },
-    { id: 4, data: 'até 18/11/2023', estado: 'Concluida', text: 'Transporte Escolar Eficiente', descricao: 'Compromisso de otimizar o sistema de transporte escolar, garantindo que os alunos tenham meios eficientes e seguros para chegar às escolas.', completed: true },
+    { id: 1, data: 'até 18/12/2023', estado: 'Concluida', text: 'Educação de Qualidade', descricao: 'Aumentar em 25% as vagas nas creches de todo o concelho, para garantir o acesso à educação pré-escolar e apoiar as famílias com filhos pequenos.', completed: true },
+    { id: 2, data: 'até 8/02/2024', estado: 'Por resolver', text: 'Habitação Acessível e Urbana', descricao: 'Lançar um programa de habitação a custos controlados para a classe média e jovens, para facilitar o acesso à habitação própria e promover a reabilitação urbana.', completed: false },
+    { id: 3, data: 'até 8/12/2023', estado: 'Em execução', text: 'Desenvolvimento Territorial Equitativo', descricao: 'Reforçar as condições de vida nas freguesias do concelho, para fixar a população em todo o território e não apenas nas zonas urbanas, através de investimentos em infraestruturas, equipamentos e serviços públicos.', completed: false },
+    { id: 4, data: 'até 18/11/2023', estado: 'Concluida', text: 'Visão Estratégica para o Desenvolvimento', descricao: 'Apostar no desporto, lazer, ambiente, sustentabilidade, cultura, património, inovação, digitalização, coesão social, territorial, educação e juventude, como áreas estratégicas para o desenvolvimento do concelho e a qualidade de vida dos cidadãos.', completed: true },
+    { id: 5, data: 'até 05/11/2023', estado: 'Concluida', text: 'Continuidade Responsável', descricao: 'Continuar o trabalho iniciado pelo atual presidente da câmara, José Maria Costa, que não pode concorrer novamente por ter atingido o limite de três mandatos consecutivos. da me titulos para cada um destes pontos', completed: true },
     // Adicione mais promessas conforme necessário
   ]);
 

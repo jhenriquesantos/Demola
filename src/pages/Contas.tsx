@@ -40,12 +40,21 @@ ChartJS.register(
 
 export const options = {
   responsive: true,
+  scales: {
+    y: {
+      beginAtZero: true,
+      // Adicione outras configurações conforme necessário
+    },
+    x: {
+      // Adicione outras configurações conforme necessário
+    },
+  },
   plugins: {
     legend: {
-      position: "bottom" as const,
+      display: false,
     },
     title: {
-      display: true,
+      display: false,
       text: "Despesas",
     },
   },
@@ -317,6 +326,7 @@ const Contas: React.FC = () => {
           "#FB8500",
           "#8ECAE6",
           "#D90429",
+          
         ],
       },
     ],
@@ -333,7 +343,15 @@ const Contas: React.FC = () => {
         </IonToolbar>
       </IonHeader>
       <IonContent fullscreen>
-        <Bar options={options} data={data}></Bar>
+      <div style={{ height: '50vh' }}>
+      <Bar
+      options={{
+        ...options,
+        maintainAspectRatio: false,
+      }}
+      data={data}
+       
+    /></div>
         <IonList>
           <IonItem>
             <IonLabel>Mês:</IonLabel>

@@ -85,7 +85,7 @@ const appPages: AppPage[] = [
     mdIcon: folderSharp,
   },
   {
-    title: "Inqueritos",
+    title: "Inquéritos",
     url: "/Inqueritos",
     iosIcon: readerSharp,
     mdIcon: readerSharp,
@@ -103,7 +103,7 @@ const appPages: AppPage[] = [
     mdIcon: calendarSharp,
   },
   {
-    title: "Servicos",
+    title: "Serviços",
     url: "/Servicos",
     iosIcon: carSharp,
     mdIcon: carSharp,
