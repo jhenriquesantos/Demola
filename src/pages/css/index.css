@@ -23,3 +23,11 @@
   .selected-card {
     background-color: #e0e0e0; /* Cor de fundo para cards selecionados */
   }
+
+  .ionicc {
+    --background: url(/public/assets/viana.png) center/cover no-repeat;
+  }
+  .page-title {
+    font-weight: bold;
+    margin-bottom: 22px; /* Adjust the spacing as needed */
+  }

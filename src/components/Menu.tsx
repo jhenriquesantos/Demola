@@ -114,16 +114,6 @@ const appPages: AppPage[] = [
     iosIcon: barChartSharp,
     mdIcon: barChartSharp,
   },
-<<<<<<< HEAD
-  {
-    title: 'Servicos',
-    url: '/Servicos',
-    iosIcon: calendarOutline,
-    mdIcon: calendarSharp
-  },
- 
-=======
->>>>>>> origin/Charts
 ];
 
 const Menu: React.FC = () => {
@@ -153,16 +143,7 @@ const Menu: React.FC = () => {
               </IonItem>
             </IonMenuToggle>
           ))}
-<<<<<<< HEAD
-          
-        
-         
         </IonList>
-
-      
-=======
-        </IonList>
->>>>>>> origin/Charts
       </IonContent>
     </IonMenu>
   );

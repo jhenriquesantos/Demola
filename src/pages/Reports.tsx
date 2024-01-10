@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Plugins } from '@capacitor/core';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import React, { useState } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet';
 import {
   IonButtons,
   IonContent,
@@ -14,12 +13,12 @@ import {
   IonButton,
   IonLabel,
   IonItem,
-  IonAlert,
   IonImg,
+  IonAlert,
 } from '@ionic/react';
 import 'leaflet/dist/leaflet.css';
+import './css/Reports.css';
 
-const { Geolocation } = Plugins;
 
 const Reports: React.FC = () => {
   const [nome, setNome] = useState('');
@@ -34,86 +33,98 @@ const Reports: React.FC = () => {
 
  
 
-  const handleMapClick = (e: any) => {
-    setLocalizacao([e.latlng.lat, e.latlng.lng]);
-  };
-
-  const handleNomeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setNome(e.target.value);
-  };
-
-  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setEmail(e.target.value);
-  };
-
-  const handleDescricaoProblemaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setDescricaoProblema(e.target.value);
-  };
-
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files && files.length > 0) {
       setImagem(files[0]);
     }
   };
+  const handleMapClick = (e: any) => {
+    setLocalizacao([e.latlng.lat, e.latlng.lng]);
+  };
+
+  const MapEventsHandler: React.FC = () => {
+    useMapEvents({
+      click: (e) => handleMapClick(e),
+    });
+
+    return null; // Return null since we don't need to render anything for this component
+  };
 
   const submitReport = () => {
-    // Lógica de envio ou manipulação de dados
-    // ...
-
-    // Exibir alerta de sucesso
+  
     setShowAlert(true);
   };
 
-  
   return (
     <IonPage>
       <IonHeader>
-        <IonToolbar>
+        <IonToolbar color="primary">
           <IonButtons slot="start">
             <IonMenuButton />
           </IonButtons>
           <IonTitle>Relatórios</IonTitle>
         </IonToolbar>
       </IonHeader>
-      <IonContent className="ion-padding">
-        <IonLabel>Nome</IonLabel>
-        <IonInput type="text" value={nome} /*onChange={handleNomeChange}*/></IonInput>
+      <IonContent className="ion-padding ">
+       
+      <IonItem className="custom-form-item" lines="none">
+  <IonLabel position="floating">Nome:</IonLabel>
+  <IonInput legacy type="text" value={nome} onIonChange={(e) => setNome(e.detail.value!)} />
+</IonItem>
 
-        <IonLabel>Email</IonLabel>
-        <IonInput type="email" value={email} /*onChange={handleEmailChange}*/></IonInput>
+<IonItem className="custom-form-item" lines="none">
+  <IonLabel position="floating">Email:</IonLabel>
+  <IonInput legacy type="email" value={email} onIonChange={(e) => setEmail(e.detail.value!)} />
+</IonItem>
 
-        <IonLabel>Descrição do Problema</IonLabel>
-        <IonTextarea value={descricaoProblema} /*onChange={handleDescricaoProblemaChange}*/></IonTextarea>
-        <IonLabel>Imagem:</IonLabel>
-        <IonItem>
-            <label htmlFor="file-upload" className="custom-file-upload">
-            Escolher Imagem
-            <input id="file-upload" type="file" accept="image/*" style={{ display: 'none' }} onChange={handleFileChange} />
-          </label>
+
+    <IonItem className="custom-form-item" lines="none">
+      <IonLabel position="floating">Descrição do Problema:</IonLabel>
+      <IonTextarea
+        value={descricaoProblema}
+        onIonChange={(e) => setDescricaoProblema(e.detail.value!)}
+        rows={4}
+      />
+    </IonItem>
+
+    <IonItem className="custom-form-item" style={{ marginTop: '10px' }} lines="none">
+      <IonLabel position="stacked" style={{ fontSize: '16px' }} >Imagem:</IonLabel>
+      <label htmlFor="file-upload" className="custom-file-upload" style={{ marginTop: '10px', backgroundColor: 'rgb(148, 27, 12)', color: 'white', padding: '10px', borderRadius: '5px', cursor: 'pointer' }}>
+        Escolher Imagem
+        <input
+          id="file-upload"
+          type="file"
+          accept="image/*"
+          style={{ display: 'none' }}
+          onChange={handleFileChange}
+        />
+      </label>
+    </IonItem>
+
+        <IonItem className="custom-form-item" lines="none"style={{ marginTop: '5px' }}>
+          {imagem && <IonImg src={URL.createObjectURL(imagem)} alt="Imagem do Relatório" />}{' '}
+          {/* Display the image if a file is selected */}
         </IonItem>
-
+        <IonItem> <IonLabel position="floating">Localizacão:</IonLabel></IonItem>
+                
         <IonItem>
-          {imagem && <IonImg src={URL.createObjectURL(imagem)} alt="Imagem do Relatório" />} {/* Display the image if a file is selected */}
-        </IonItem>
-
-        <IonLabel>Localização</IonLabel>
+       
         <MapContainer
-      center={userPosition || mapCenter}
-      zoom={mapZoom}
-      style={{ height: '300px', width: '100%' }}
-     // onClick={handleMapClick}
-    
-           // onClick={handleMapClick}
-        >
-          <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          />
-          {localizacao && <Marker position={localizacao}><Popup>Localização selecionada</Popup></Marker>}
-        </MapContainer>
+            center={userPosition || mapCenter}
+            zoom={mapZoom}
+            style={{ height: '300px', width: '100%' }}
+          >
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            />
+            <MapEventsHandler />
+            {localizacao && <Marker position={localizacao}><Popup>Localização selecionada</Popup></Marker>}
+          </MapContainer>
+      </IonItem>
 
-        <IonButton expand="full" onClick={submitReport}>
+        <IonButton expand="full" onClick={submitReport} className="custom-button">
           Enviar Relatório
         </IonButton>
 

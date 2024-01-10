@@ -1,5 +1,9 @@
+ion-menu {
+  --ion-background-color: rgba(255, 255, 255, 0.9); /* Adjust the alpha value as needed */
+}
+
 ion-menu ion-content {
-  --background: var(--ion-item-background, var(--ion-background-color, #fff));
+  --background: transparent;
 }
 
 ion-menu.md ion-content {

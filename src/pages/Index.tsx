@@ -52,25 +52,18 @@ const sliderSettings = {
   data: "20/12/2023 10:34"
   },
   {
-  title: "Notícia 2",
-  subtitle: "Infograma do observatório nacional (luta contra a pobreza)",
-  images: ["assets/info_1.png"],
-  description: "Descrição da Notícia 2",
-  data: "20/12/2023 10:34"
-  },
-  {
-  title: "Notícia 3",
-  subtitle: "Infograma do observatório nacional (luta contra a pobreza)",
+  title: "Parque eólico flutuante offshore",
+  subtitle: "Infograma",
   images: ["assets/eolica.JPG"],
   description: "Descrição da Notícia 3",
-  data: "20/12/2023 10:34"
+  data: "20/02/2023 22:12"
   },
   {
-  title: "Notícia 4",
-  subtitle: "Infograma do observatório nacional (luta contra a pobreza)",
+  title: "Estaleiros Navais de Viana do Castelo",
+  subtitle: "Da fundação à possivel extinção",
   images: ["assets/estaleiros.jpg"],
   description: "Descrição da Notícia 4",
-  data: "20/12/2023 10:34"
+  data: "02/01/2023 08:02"
   },
   ];
 
@@ -81,19 +74,17 @@ const sliderSettings = {
 
   return (
     <IonPage style={{ backgroundColor: "#f0f0f0" }}>
-    <IonHeader>
-      <IonToolbar>
-        <IonButtons slot="start">
-          <IonMenuButton />
-        </IonButtons>
-        <IonTitle>Inicio</IonTitle>
-      </IonToolbar>
-    </IonHeader>
+      <IonHeader>
+        <IonToolbar color="primary">
+          <IonButtons slot="start">
+            <IonMenuButton />
+          </IonButtons>
+          <IonTitle>Inicio</IonTitle>
+        </IonToolbar>
+      </IonHeader>
 
-    <IonContent>
-      <h1 style={{ marginLeft: "28px" }}>
-        Notícias
-      </h1>
+      <IonContent className="ion-padding ionicc">
+        <h1 className="page-title">Notícias</h1>
 
       {selectedNews && selectedNews.images.length > 1 ? (
   <div className="slider-container">
@@ -119,29 +110,28 @@ const sliderSettings = {
       )
       )}
 
-      <div>
-        {newsData.map((news, index) => (
-        <IonCard
-        key={index}
-        onClick={() => handleCardClick(index)}
-        className={index === selectedCardIndex ? 'selected-card' : ''}
-      >
-          <IonCardHeader>
-            <IonCardTitle>{news.title}</IonCardTitle>
-            <IonCardSubtitle>{news.subtitle}</IonCardSubtitle>
-          </IonCardHeader>
-          <IonCardContent>
-
-            <div style={{ textAlign: 'right', marginTop: '10px', color: '#888888', fontSize: '12px' }}>
-              {news.data}
-            </div>
-          </IonCardContent>
-        </IonCard>
-        ))}
-      </div>
-    </IonContent>
-  </IonPage>
+<div>
+          {newsData.map((news, index) => (
+            <IonCard
+              key={index}
+              onClick={() => handleCardClick(index)}
+              className={index === selectedCardIndex ? 'selected-card' : ''}
+            >
+              <IonCardHeader>
+                <IonCardTitle>{news.title}</IonCardTitle>
+                <IonCardSubtitle>{news.subtitle}</IonCardSubtitle>
+              </IonCardHeader>
+              <IonCardContent>
+                <div className="date-text">
+                  {news.data}
+                </div>
+              </IonCardContent>
+            </IonCard>
+          ))}
+        </div>
+      </IonContent>
+    </IonPage>
   );
-  };
+};
 
-  export default Index;
+export default Index;
