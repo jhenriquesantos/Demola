@@ -24,14 +24,19 @@ import {
   Title,
   Tooltip,
   Legend,
+  RadialLinearScale,
+  ArcElement,
 } from "chart.js";
 
-import { Bar } from "react-chartjs-2";
+import { Bar, PolarArea } from "react-chartjs-2";
+import { log } from "console";
 
 ChartJS.register(
   CategoryScale,
   LinearScale,
   BarElement,
+  RadialLinearScale,
+  ArcElement,
   Title,
   Tooltip,
   Legend
@@ -45,7 +50,7 @@ export const options = {
     },
     title: {
       display: true,
-      text: "Despesas Gerais",
+      text: "Qualidade do Ar",
     },
   },
 };
@@ -54,102 +59,90 @@ const municipio = [
   {
     id: 0,
     nome: "Viana do Castelo",
-    despesas: [
-      { mes: "Janeiro", valor: 5000 },
-      { mes: "Fevereiro", valor: 5500 },
-      { mes: "Março", valor: 4800 },
-      { mes: "Abril", valor: 6000 },
-      { mes: "Maio", valor: 5300 },
-      { mes: "Junho", valor: 4800 },
-      { mes: "Julho", valor: 5500 },
-      { mes: "Agosto", valor: 5900 },
-      { mes: "Setembro", valor: 5100 },
-      { mes: "Outubro", valor: 5800 },
-      { mes: "Novembro", valor: 5400 },
-      { mes: "Dezembro", valor: 6200 },
-    ],
+    QA: 30,
+    TU: 60,
+    TE: 85, // Hardcoded TE value ranging from 70 to 95
   },
   {
     id: 1,
     nome: "Bragança",
-    despesas: [
-      { mes: "Janeiro", valor: 6130 },
-      { mes: "Fevereiro", valor: 8096 },
-      { mes: "Março", valor: 5698 },
-      { mes: "Abril", valor: 6315 },
-      { mes: "Maio", valor: 7214 },
-      { mes: "Junho", valor: 5692 },
-      { mes: "Julho", valor: 8523 },
-      { mes: "Agosto", valor: 7171 },
-      { mes: "Setembro", valor: 8167 },
-      { mes: "Outubro", valor: 5503 },
-      { mes: "Novembro", valor: 6198 },
-      { mes: "Dezembro", valor: 5712 },
-    ],
+    QA: 40,
+    TU: 40,
+    TE: 75, // Hardcoded TE value ranging from 70 to 95
   },
   {
     id: 2,
     nome: "Braga",
-    despesas: [
-      { mes: "Janeiro", valor: 7830 },
-      { mes: "Fevereiro", valor: 10196 },
-      { mes: "Março", valor: 7698 },
-      { mes: "Abril", valor: 8315 },
-      { mes: "Maio", valor: 9214 },
-      { mes: "Junho", valor: 7692 },
-      { mes: "Julho", valor: 10523 },
-      { mes: "Agosto", valor: 9171 },
-      { mes: "Setembro", valor: 10167 },
-      { mes: "Outubro", valor: 7503 },
-      { mes: "Novembro", valor: 8198 },
-      { mes: "Dezembro", valor: 7712 },
-    ],
+    QA: 25,
+    TU: 30,
+    TE: 80, // Hardcoded TE value ranging from 70 to 95
   },
-  // Adicione mais objetos para outros locais se necessário
+  {
+    id: 3,
+    nome: "Porto",
+    QA: 60,
+    TU: 80,
+    TE: 70, // Hardcoded TE value ranging from 70 to 95
+  },
+  {
+    id: 4,
+    nome: "Lisboa",
+    QA: 50,
+    TU: 55,
+    TE: 95, // Hardcoded TE value ranging from 70 to 95
+  },
+  {
+    id: 5,
+    nome: "Algarve",
+    QA: 65,
+    TU: 90,
+    TE: 75, // Hardcoded TE value ranging from 70 to 95
+  },
+];
+
+const categorias = [
+  { id: 0, name: "Qualidade do Ar" },
+  { id: 1, name: "Tempo de Espera das Urgências" },
+  { id: 2, name: "Taxa de Emprego" },
 ];
 
 const Comparar: React.FC = () => {
-  const [selectedMonth, setSelectedMonth] = useState(municipio[0]);
-  const [selectedMonth2, setSelectedMonth2] = useState(municipio[1]);
-  const [selectedCat, setSelectedCat] = useState("Todas");
-
-  useEffect(() => {
-    // Aqui você pode adicionar lógica adicional que precisa ser executada quando o mês é alterado.
-    console.log(`Mês selecionado: ${selectedMonth.nome}`);
-  }, [selectedMonth]);
-
-  useEffect(() => {
-    // Aqui você pode adicionar lógica adicional que precisa ser executada quando o mês é alterado.
-    console.log(`Segundo mês selecionado: ${selectedMonth2.nome}`);
-  }, [selectedMonth2]);
+  const [selectedCat, setSelectedCat] = useState(categorias[0].id);
 
   const labels = [
-    "Janeiro",
-    "Fevereiro",
-    "Março",
-    "Abril",
-    "Maio",
-    "Junho",
-    "Julho",
-    "Agosto",
-    "Setembro",
-    "Outubro",
-    "Novembro",
-    "Dezembro",
+    "Viana do Castelo",
+    "Bragança",
+    "Braga",
+    "Porto",
+    "Lisboa",
+    "Algarve",
   ];
 
   const data = {
     labels,
     datasets: [
       {
-        label: selectedMonth.nome, // Nome do primeiro município
-        data: selectedMonth.despesas.map((despesa) => despesa.valor),
-        backgroundColor: "#3c6e71",
-      },
-      {
-        label: selectedMonth2.nome, // Nome do segundo município
-        data: selectedMonth2.despesas.map((despesa) => despesa.valor),
-        backgroundColor: "#ee9b00",
+        label: categorias[0].name,
+        data: municipio.map((municipio) => {
+          switch (selectedCat) {
+            case 0:
+              return municipio.QA;
+            case 1:
+              return municipio.TU;
+            case 2:
+              return municipio.TE;
+            default:
+              return 0;
+          }
+        }),
+        backgroundColor: [
+          "rgba(255, 99, 132, 0.5)",
+          "rgba(54, 162, 235, 0.5)",
+          "rgba(255, 206, 86, 0.5)",
+          "rgba(75, 192, 192, 0.5)",
+          "rgba(153, 102, 255, 0.5)",
+          "rgba(255, 159, 64, 0.5)",
+        ],
       },
     ],
   };
@@ -168,41 +161,22 @@ const Comparar: React.FC = () => {
       <IonContent fullscreen>
         <IonGrid>
           <IonRow>
-            <IonCol size="6">
-              <IonSelect
-                label="Selecione a primeira cidade"
-                labelPlacement="floating"
-                fill="outline"
-                value={selectedMonth}
-                onIonChange={(e) => setSelectedMonth(municipio[e.detail.value])}
-              >
-                {municipio.map((nome) => (
-                  <IonSelectOption key={nome.id} value={nome.id}>
-                    {nome.nome}
-                  </IonSelectOption>
-                ))}
-              </IonSelect>
-            </IonCol>
-            <IonCol size="6">
-              <IonSelect
-                label="Selecione a segunda cidade"
-                labelPlacement="floating"
-                fill="outline"
-                value={selectedMonth2}
-                onIonChange={(e) =>
-                  setSelectedMonth2(municipio[e.detail.value])
-                }
-              >
-                {municipio.map((nome) => (
-                  <IonSelectOption key={nome.id} value={nome.id}>
-                    {nome.nome}
-                  </IonSelectOption>
-                ))}
-              </IonSelect>
-            </IonCol>
+            <IonSelect
+              label={"Categoria"}
+              labelPlacement="floating"
+              fill="outline"
+              value={selectedCat}
+              onIonChange={(e) => setSelectedCat(e.detail.value)}
+            >
+              {categorias.map((cat) => (
+                <IonSelectOption key={cat.id} value={cat.id}>
+                  {cat.name}
+                </IonSelectOption>
+              ))}
+            </IonSelect>
           </IonRow>
         </IonGrid>
-        <Bar options={options} data={data}></Bar>
+        <PolarArea options={options} data={data}></PolarArea>
       </IonContent>
     </IonPage>
   );

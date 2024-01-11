@@ -17,10 +17,8 @@ import Chat from "./pages/Chat";
 import Calendario from "./pages/Calendario";
 import Inqueritos from "./pages/Inqueritos";
 import Servicos from "./pages/Servicos";
-<<<<<<< HEAD
-=======
 import Comparar from "./pages/Comparar";
->>>>>>> origin/Charts
+
 import Index from "./pages/Index";
 /* Core CSS required for Ionic components to work properly */
 import "@ionic/react/css/core.css";
@@ -63,10 +61,7 @@ const App: React.FC = () => {
             <Route path="/Inqueritos" component={Inqueritos} exact />
             <Route path="/Informacao" component={Informacao} exact />
             <Route path="/Servicos" component={Servicos} exact />
-<<<<<<< HEAD
-=======
             <Route path="/Comparar" component={Comparar} exact />
->>>>>>> origin/Charts
             <Route path="/Index" component={Index} exact />
             <Route path="/page/:name" exact={true}>
               <Page />
