@@ -1,33 +1,36 @@
 .slider-image {
-    border: 2px solid #ddd; /* Cor e largura da borda desejada */
-    border-radius: 8px; /* Raio das bordas para um visual arredondado (opcional) */
-    overflow: hidden; /* Garante que a borda não ultrapasse a imagem */
-  }
-/* Adicione esta classe ao seu arquivo de estilo CSS ou diretamente no componente React */
+  border: 2px solid #ddd;
+  border-radius: 12px; /* Increase the border-radius for a more rounded appearance */
+  overflow: hidden;
+}
+
 .slider-container {
-    width: 85%; /* Ajuste a largura conforme desejado, pode ser em porcentagem ou outras unidades relativas */
-    margin: 0 auto; /* Centraliza o slider na página (opcional) */
-  }
-  .image-container {
-    width: 85%; /* Ajuste a largura conforme desejado, pode ser em porcentagem ou outras unidades relativas */
-    margin: 0 auto;
+  width: 90%;
+  margin: 0 auto;
+  border-radius: 12px; /* Round the edges of the slider container */
+  overflow: hidden;
+}
+
+.image-container {
+  width: 90%; /* Ajuste a largura conforme desejado, pode ser em porcentagem ou outras unidades relativas */
+  margin: 0 auto;
   display: block;
+}
+/* Adicione uma media query para ajustar o layout em telas menores */
+@media (max-width: 768px) {
+  .slider-container {
+    width: 90%;
   }
-  /* Adicione uma media query para ajustar o layout em telas menores */
-  @media (max-width: 768px) {
-    .slider-container {
-      width: 85%;
-    }
-  }
+}
 
-  .selected-card {
-    background-color: #e0e0e0; /* Cor de fundo para cards selecionados */
-  }
+.selected-card {
+  background-color: #e0e0e0; /* Cor de fundo para cards selecionados */
+}
 
-  .ionicc {
-    --background: url(/public/assets/viana.png) center/cover no-repeat;
-  }
-  .page-title {
-    font-weight: bold;
-    margin-bottom: 22px; /* Adjust the spacing as needed */
-  }
+.ionicc {
+  --background: url(/public/assets/viana.png) center/cover no-repeat;
+}
+.page-title {
+  font-weight: bold;
+  margin-bottom: 22px; /* Adjust the spacing as needed */
+}
