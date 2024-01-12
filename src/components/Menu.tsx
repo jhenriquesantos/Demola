@@ -85,7 +85,7 @@ const appPages: AppPage[] = [
     mdIcon: folderSharp,
   },
   {
-    title: "Inquéritos",
+    title: "Inqueritos",
     url: "/Inqueritos",
     iosIcon: readerSharp,
     mdIcon: readerSharp,
@@ -103,7 +103,7 @@ const appPages: AppPage[] = [
     mdIcon: calendarSharp,
   },
   {
-    title: "Serviços",
+    title: "Servicos",
     url: "/Servicos",
     iosIcon: carSharp,
     mdIcon: carSharp,
@@ -114,6 +114,13 @@ const appPages: AppPage[] = [
     iosIcon: barChartSharp,
     mdIcon: barChartSharp,
   },
+  {
+    title: 'Servicos',
+    url: '/Servicos',
+    iosIcon: calendarOutline,
+    mdIcon: calendarSharp
+  },
+ 
 ];
 
 const Menu: React.FC = () => {

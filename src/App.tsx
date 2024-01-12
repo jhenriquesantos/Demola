@@ -18,6 +18,7 @@ import Calendario from "./pages/Calendario";
 import Inqueritos from "./pages/Inqueritos";
 import Servicos from "./pages/Servicos";
 import Comparar from "./pages/Comparar";
+
 import Index from "./pages/Index";
 /* Core CSS required for Ionic components to work properly */
 import "@ionic/react/css/core.css";
