@@ -49,7 +49,7 @@ interface AppPage {
 
 const appPages: AppPage[] = [
   {
-    title: "Inicio",
+    title: "Notícias",
     url: "/Index",
     iosIcon: homeSharp,
     mdIcon: homeSharp,
