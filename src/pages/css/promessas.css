@@ -1,0 +1,40 @@
+.image {
+  width: 60%;
+  height: 60%;
+  display: block; /* Ensures the image is treated as a block element */
+  margin-left: auto; /* Auto margin for horizontal centering */
+  margin-right: auto; /* Auto margin for horizontal centering */
+}
+.title {
+  font-size: large;
+  color: #565656;
+  margin-bottom: -8px;
+}
+
+ion-popover {
+  --background: rgba(255, 255, 255, 0.6);
+  --backdrop-opacity: 0.6;
+  --box-shadow: 0 5px 10px 0 rgba(0, 0, 0, 0.6);
+  --color: white;
+  --width: 300px;
+}
+
+ion-popover ion-content {
+  --background: rgba(255, 255, 255, 0.6);
+}
+
+ion-popover::part(backdrop) {
+  background-color: rgb(61, 218, 40);
+}
+
+.motion {
+  width: 93%;
+  background-color: #ededed;
+  border-radius: 30px;
+  margin: auto; /* Center horizontally */
+  display: flex;
+  align-items: center; /* Center vertically */
+  justify-content: center; /* Center horizontally */
+  margin-top: 8px;
+  /* Add other styles as needed */
+}

@@ -326,7 +326,6 @@ const Contas: React.FC = () => {
           "#FB8500",
           "#8ECAE6",
           "#D90429",
-          
         ],
       },
     ],
@@ -335,7 +334,7 @@ const Contas: React.FC = () => {
   return (
     <IonPage>
       <IonHeader>
-        <IonToolbar>
+        <IonToolbar color="primary">
           <IonButtons slot="start">
             <IonMenuButton />
           </IonButtons>
@@ -343,15 +342,15 @@ const Contas: React.FC = () => {
         </IonToolbar>
       </IonHeader>
       <IonContent fullscreen>
-      <div style={{ height: '50vh' }}>
-      <Bar
-      options={{
-        ...options,
-        maintainAspectRatio: false,
-      }}
-      data={data}
-       
-    /></div>
+        <div style={{ height: "50vh" }}>
+          <Bar
+            options={{
+              ...options,
+              maintainAspectRatio: false,
+            }}
+            data={data}
+          />
+        </div>
         <IonList>
           <IonItem>
             <IonLabel>Mês:</IonLabel>

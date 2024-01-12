@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   IonButtons,
   IonContent,
@@ -17,7 +17,7 @@ import {
   IonLabel,
   IonInput,
   IonButton,
-} from '@ionic/react';
+} from "@ionic/react";
 
 interface Topic {
   title: string;
@@ -27,9 +27,9 @@ interface Topic {
 const Chat: React.FC = () => {
   const [topics, setTopics] = useState<Topic[]>([]);
   const [selectedTopic, setSelectedTopic] = useState<number | null>(null);
-  const [newTopicTitle, setNewTopicTitle] = useState<string>('');
-  const [newComment, setNewComment] = useState<string>('');
-  const [commentAuthor, setCommentAuthor] = useState<string>('');
+  const [newTopicTitle, setNewTopicTitle] = useState<string>("");
+  const [newComment, setNewComment] = useState<string>("");
+  const [commentAuthor, setCommentAuthor] = useState<string>("");
 
   useEffect(() => {
     // Adicione os exemplos à lista de tópicos apenas uma vez durante a montagem
@@ -37,10 +37,10 @@ const Chat: React.FC = () => {
   }, []);
 
   const handleAddTopic = () => {
-    if (newTopicTitle.trim() !== '') {
+    if (newTopicTitle.trim() !== "") {
       const newTopic: Topic = { title: newTopicTitle, comments: [] };
       setTopics((prevTopics) => [...prevTopics, newTopic]);
-      setNewTopicTitle('');
+      setNewTopicTitle("");
     }
   };
 
@@ -49,11 +49,11 @@ const Chat: React.FC = () => {
   };
 
   const handleAddComment = () => {
-    if (selectedTopic !== null && newComment.trim() !== '') {
+    if (selectedTopic !== null && newComment.trim() !== "") {
       setTopics((prevTopics) => {
         const updatedTopics = [...prevTopics];
         const selectedTopicComments = [...prevTopics[selectedTopic].comments];
-        const newCommentObj = { author: 'João', text: newComment }; // Definindo o autor como 'João'
+        const newCommentObj = { author: "João", text: newComment }; // Definindo o autor como 'João'
         selectedTopicComments.push(newCommentObj);
         updatedTopics[selectedTopic] = {
           ...prevTopics[selectedTopic],
@@ -61,30 +61,48 @@ const Chat: React.FC = () => {
         };
         return updatedTopics;
       });
-      setNewComment('');
+      setNewComment("");
     }
   };
 
   const exemplosDeMensagens: Topic[] = [
     {
-      title: 'Melhorias na Infraestrutura Urbana',
+      title: "Melhorias na Infraestrutura Urbana",
       comments: [
-        { author: 'Rita', text: 'Seria ótimo se pudéssemos melhorar as estradas principais na cidade. Elas estão cheias de buracos!' },
-        { author: 'Edgar', text: 'Concordo! Também precisamos de mais ciclovias para incentivar o uso de bicicletas.' },
+        {
+          author: "Rita",
+          text: "Seria ótimo se pudéssemos melhorar as estradas principais na cidade. Elas estão cheias de buracos!",
+        },
+        {
+          author: "Edgar",
+          text: "Concordo! Também precisamos de mais ciclovias para incentivar o uso de bicicletas.",
+        },
       ],
     },
     {
-      title: 'Programas de Educação para Jovens',
+      title: "Programas de Educação para Jovens",
       comments: [
-        { author: 'Rita', text: 'Estou preocupado com a falta de programas educacionais para jovens. Precisamos investir mais na educação da próxima geração.' },
-        { author: 'Edgar', text: 'Podemos considerar parcerias com escolas e organizações sem fins lucrativos para expandir as opções educacionais.' },
+        {
+          author: "Rita",
+          text: "Estou preocupado com a falta de programas educacionais para jovens. Precisamos investir mais na educação da próxima geração.",
+        },
+        {
+          author: "Edgar",
+          text: "Podemos considerar parcerias com escolas e organizações sem fins lucrativos para expandir as opções educacionais.",
+        },
       ],
     },
     {
-      title: 'Evento Cultural na Praça Principal',
+      title: "Evento Cultural na Praça Principal",
       comments: [
-        { author: 'Rita', text: 'Que tal organizar um evento cultural na praça principal? Seria uma ótima maneira de unir a comunidade.' },
-        { author: 'Edgar', text: 'Eu amo essa ideia! Poderíamos ter música ao vivo, barracas de comida e atividades para as crianças.' },
+        {
+          author: "Rita",
+          text: "Que tal organizar um evento cultural na praça principal? Seria uma ótima maneira de unir a comunidade.",
+        },
+        {
+          author: "Edgar",
+          text: "Eu amo essa ideia! Poderíamos ter música ao vivo, barracas de comida e atividades para as crianças.",
+        },
       ],
     },
   ];
@@ -92,7 +110,7 @@ const Chat: React.FC = () => {
   return (
     <IonPage>
       <IonHeader>
-        <IonToolbar>
+        <IonToolbar color="primary">
           <IonButtons slot="start">
             <IonMenuButton />
           </IonButtons>
@@ -115,9 +133,22 @@ const Chat: React.FC = () => {
                   <IonList>
                     {topics[selectedTopic].comments.map((comment, index) => (
                       <IonItem key={index} lines="full">
-                        <IonLabel style={{ whiteSpace: 'pre-line', position: 'relative' }}>
+                        <IonLabel
+                          style={{
+                            whiteSpace: "pre-line",
+                            position: "relative",
+                          }}
+                        >
                           {comment.text}
-                          <span style={{ position: 'absolute', bottom: 0, right: 0 }}>{comment.author}</span>
+                          <span
+                            style={{
+                              position: "absolute",
+                              bottom: 0,
+                              right: 0,
+                            }}
+                          >
+                            {comment.author}
+                          </span>
                         </IonLabel>
                       </IonItem>
                     ))}
