@@ -114,12 +114,8 @@ const appPages: AppPage[] = [
     iosIcon: barChartSharp,
     mdIcon: barChartSharp,
   },
-  {
-    title: 'Servicos',
-    url: '/Servicos',
-    iosIcon: calendarOutline,
-    mdIcon: calendarSharp
-  },
+  
+
  
 ];
 
@@ -131,6 +127,7 @@ const Menu: React.FC = () => {
       <IonContent>
         <IonList id="inbox-list">
           <IonListHeader>Viana do Castelo</IonListHeader>
+          <IonItem lines="none"></IonItem>
           {appPages.map((appPage, index) => (
             <IonMenuToggle key={index} autoHide={false}>
               <IonItem

@@ -98,7 +98,7 @@ const Promessas: React.FC = () => {
         <div className="ion-padding">
           <img src={speaker} className="image" />
           <p className="title">
-            Promessas feitas pelo candidato no início do mandato
+            Compromissos feitos pelo candidato no início do mandato
           </p>
         </div>
       </IonHeader>

@@ -160,7 +160,8 @@ const Comparar: React.FC = () => {
 
       <IonContent fullscreen>
         <IonGrid>
-          <IonRow>
+        <IonRow style={{ marginTop: '20px' }}>
+
             <IonSelect
               label={"Categoria"}
               labelPlacement="floating"

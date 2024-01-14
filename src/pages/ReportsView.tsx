@@ -194,7 +194,17 @@ const ReportsView: React.FC = () => {
                 <IonLabel>
                   <h2>{relatorio.titulo}</h2>
                   <p>{relatorio.descricao}</p>
+                  <p>
+                  <IonIcon style={{ marginTop: "18px" }} icon={thumbsUp} />{" "}
+                  {relatorio.likes}{" "}
+                  <IonIcon
+                    style={{ marginTop: "18px", marginLeft: "8px" }}
+                    icon={thumbsDown}
+                  />{" "}
+                  {relatorio.dislikes}
+                </p>
                 </IonLabel>
+                
                 <IonButton
                   color={relatorio.likeClicked ? "success" : "light"}
                   onClick={(e) => {
