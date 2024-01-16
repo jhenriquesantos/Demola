@@ -76,17 +76,28 @@ const Servicos: React.FC = () => {
         {activeSegment === "parking" && (
           <motion.div
             className="motion"
-            initial={{ scale: 0.6 }}
+            initial={{ y: -280, scale: 0.6 }}
             animate={{
+              y: 0,
               scale: 1,
+            }}
+            transition={{
+              type: "spring",
+              stiffness: 760,
+              damping: 40,
             }}
           >
             <IonCard className="maincard">
               <IonCardHeader>
-                <IonCardTitle>Localização</IonCardTitle>
-                <IonCardSubtitle>Viana do Castelo</IonCardSubtitle>
+                <IonCardSubtitle style={{ marginLeft: "  -12px" }}>
+                  Viana do Castelo
+                </IonCardSubtitle>
               </IonCardHeader>
               <IonCard className="subcard">
+                <IonCardTitle style={{ marginBottom: "  15px" }}>
+                  Localização
+                </IonCardTitle>
+
                 <div className="ion-align-items-center">
                   <Zoom>
                     <img
@@ -96,15 +107,12 @@ const Servicos: React.FC = () => {
                       onClick={(e) => e.stopPropagation()}
                     />
                   </Zoom>
-                  <IonCardHeader
-                    style={{ marginTop: "-10px", marginBottom: "-10px" }}
+
+                  <IonCardTitle
+                    style={{ marginTop: "20px", marginBottom: "-0px" }}
                   >
-                    <IonCardTitle
-                      style={{ marginTop: "20px", marginBottom: "-5px" }}
-                    >
-                      Tarifas
-                    </IonCardTitle>
-                  </IonCardHeader>
+                    Tarifas
+                  </IonCardTitle>
                   <Zoom>
                     <img
                       src={"assets/tarifas.jpg"}
@@ -115,7 +123,10 @@ const Servicos: React.FC = () => {
                   </Zoom>
 
                   {parkingData.map((park, index) => (
-                    <IonCard key={index + 1}>
+                    <IonCard
+                      key={index + 1}
+                      style={{ marginRight: "2px", marginLeft: "2px" }}
+                    >
                       <IonCardHeader>
                         <IonCardTitle>{park.name}</IonCardTitle>
                         <IonCardSubtitle>{`Lugares: ${park.spaces}`}</IonCardSubtitle>
@@ -151,11 +162,19 @@ const Servicos: React.FC = () => {
             animate={{
               scale: 1,
             }}
+            transition={{
+              type: "spring",
+              stiffness: 760,
+              damping: 40,
+            }}
           >
             <IonCard className="maincard">
               <IonCardHeader>
+                <IonCardSubtitle style={{ marginLeft: "  -10px" }}>
+                  Viana do Castelo
+                </IonCardSubtitle>
+
                 <IonCardTitle>Hospital Santa Luzia</IonCardTitle>
-                <IonCardSubtitle>Viana do Castelo</IonCardSubtitle>
               </IonCardHeader>
 
               <IonCardContent>

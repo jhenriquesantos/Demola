@@ -16,21 +16,30 @@ import {
   IonRadioGroup,
   IonRadio,
 } from "@ionic/react";
+import "./css/inqueritos.css";
+import questions from "../assets/undraw_questions_re_1fy7.svg";
 
 // Define seus inquéritos e suas perguntas aqui
 const inqueritos = [
   {
     id: 1,
-    nome: "Inquérito 1",
-    perguntas: ["Qual é a sua cor favorita?", "Qual é o seu animal favorito?"],
+    nome: "Ginásio ao Ar Livre",
+    perguntas: [
+      "Utilizaria um ginásio ao ar livre caso existisse um perto de si?",
+      "Que tipo de exercício prefere?",
+    ],
+    respostas1: ["Sim", "Não"],
+    respostas2: ["Cardio", "Força"],
   },
   {
     id: 2,
-    nome: "Inquérito 2",
+    nome: "Rastreios Gratuitos",
     perguntas: [
-      "Qual é o seu filme favorito?",
-      "Onde você prefere passar as férias?",
+      "Participaria de rastreios gratuitos?",
+      "Em que tipo de rastreio estaria interessado?",
     ],
+    respostas1: ["Sim", "Não"],
+    respostas2: ["Rastreio visual", "Rastreio auditivo"],
   },
 ];
 
@@ -88,28 +97,50 @@ const Inqueritos: React.FC = () => {
             {inqueritos[inqueritoSelecionado].perguntas.map(
               (pergunta, perguntaIndex) => (
                 <IonItem key={perguntaIndex}>
-                  <IonLabel>{pergunta}</IonLabel>
+                  <IonLabel
+                    style={{
+                      width: "50%",
+                      whiteSpace: "normal",
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    {pergunta}
+                  </IonLabel>
                   <IonRadioGroup
+                    style={{ width: "50%", whiteSpace: "normal" }}
                     value={respostas[perguntaIndex]}
                     onIonChange={(e) =>
                       handleRespostaChange(perguntaIndex, e.detail.value)
                     }
                   >
-                    <IonItem>
-                      <IonLabel>Opção 1</IonLabel>
-                      <IonRadio slot="start" value="Opção 1" />
-                    </IonItem>
-                    <IonItem>
-                      <IonLabel>Opção 2</IonLabel>
-                      <IonRadio slot="start" value="Opção 2" />
-                    </IonItem>
-                    {/* Adicione mais opções conforme necessário */}
+                    {perguntaIndex == 0 &&
+                      inqueritos[inqueritoSelecionado].respostas1.map(
+                        (resposta, respostaID) => (
+                          <IonItem key={respostaID}>
+                            <IonLabel style={{ whiteSpace: "normal" }}>
+                              {resposta}
+                            </IonLabel>
+                            <IonRadio slot="start" value={resposta} />
+                          </IonItem>
+                        )
+                      )}
+                    {perguntaIndex == 1 &&
+                      inqueritos[inqueritoSelecionado].respostas2.map(
+                        (resposta, respostaID) => (
+                          <IonItem key={respostaID}>
+                            <IonLabel style={{ whiteSpace: "normal" }}>
+                              {resposta}
+                            </IonLabel>
+                            <IonRadio slot="start" value={resposta} />
+                          </IonItem>
+                        )
+                      )}
                   </IonRadioGroup>
                 </IonItem>
               )
             )}
           </IonList>
-          <IonButton expand="full" onClick={handleSubmit}>
+          <IonButton className="buttone" onClick={handleSubmit}>
             Enviar Respostas
           </IonButton>
           {/* Alerta de envio bem-sucedido */}
@@ -136,11 +167,24 @@ const Inqueritos: React.FC = () => {
           <IonTitle>Lista de inquéritos</IonTitle>
         </IonToolbar>
       </IonHeader>
-      <IonContent className="ion-padding">
-        <IonList>
+      <div className="ion-padding">
+        <img src={questions} className="image" />
+        <p className="title">
+          Inquéritos concebidos para possibilitar que o cidadão expresse a sua
+          opinião sobre algum aspeto do município.
+        </p>
+      </div>
+      <IonContent>
+        <IonList className="lista">
           {inqueritos.map((inquerito, index) => (
             <IonItem key={index}>
-              <IonLabel>{inquerito.nome}</IonLabel>
+              <IonLabel
+                style={{
+                  fontSize: 19,
+                }}
+              >
+                {inquerito.nome}
+              </IonLabel>
               <IonButton onClick={() => selecionarInquerito(index)}>
                 Responder
               </IonButton>

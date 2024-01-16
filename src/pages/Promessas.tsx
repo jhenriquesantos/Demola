@@ -17,7 +17,7 @@ import {
   IonCardTitle,
   IonCardHeader,
 } from "@ionic/react";
-import { motion } from "framer-motion";
+import { color, motion } from "framer-motion";
 import { checkmark, close, ellipsisHorizontal } from "ionicons/icons";
 import speaker from "../assets/undraw_candidate_ubwv.svg";
 import "./css/promessas.css";
@@ -32,6 +32,7 @@ const Promessas: React.FC = () => {
       descricao:
         "Aumentar em 25% as vagas nas creches de todo o concelho, para garantir o acesso à educação pré-escolar e apoiar as famílias com filhos pequenos.",
       completed: true,
+      color: "",
     },
     {
       id: 1,
@@ -41,6 +42,7 @@ const Promessas: React.FC = () => {
       descricao:
         "Lançar um programa de habitação a custos controlados para a classe média e jovens, para facilitar o acesso à habitação própria e promover a reabilitação urbana.",
       completed: false,
+      color: "",
     },
     {
       id: 2,
@@ -50,6 +52,7 @@ const Promessas: React.FC = () => {
       descricao:
         "Reforçar as condições de vida nas freguesias do concelho, para fixar a população em todo o território e não apenas nas zonas urbanas, através de investimentos em infraestruturas, equipamentos e serviços públicos.",
       completed: false,
+      color: "",
     },
     {
       id: 3,
@@ -59,6 +62,7 @@ const Promessas: React.FC = () => {
       descricao:
         "Apostar no desporto, lazer, ambiente, sustentabilidade, cultura, património, inovação, digitalização, coesão social, territorial, educação e juventude, como áreas estratégicas para o desenvolvimento do concelho e a qualidade de vida dos cidadãos.",
       completed: true,
+      color: "",
     },
     {
       id: 4,
@@ -68,6 +72,7 @@ const Promessas: React.FC = () => {
       descricao:
         "Continuar o trabalho iniciado pelo atual presidente da câmara, José Maria Costa, que não pode concorrer novamente por ter atingido o limite de três mandatos consecutivos. da me titulos para cada um destes pontos",
       completed: true,
+      color: "",
     },
     // Adicione mais promessas conforme necessário
   ]);
@@ -83,8 +88,8 @@ const Promessas: React.FC = () => {
   };
 
   useEffect(() => {
-    console.log(selectedPromise);
-  }, [selectedPromise, promises]);
+    console.log(promises);
+  }, [selectedPromise]);
 
   return (
     <IonPage>
@@ -112,19 +117,26 @@ const Promessas: React.FC = () => {
                 onClick={() => handlePromiseClick(promise.id)}
               >
                 <IonLabel>{promise.text}</IonLabel>
-                {promise.completed ? (
-                  <IonButton disabled color="success">
-                    <IonIcon icon={checkmark} />
-                  </IonButton>
-                ) : promise.estado === "Em execução" ? (
-                  <IonButton disabled color="warning">
-                    <IonIcon icon={ellipsisHorizontal} />
-                  </IonButton>
-                ) : (
-                  <IonButton disabled color="danger">
-                    <IonIcon icon={close} />
-                  </IonButton>
-                )}
+                {promise.completed
+                  ? ((promise.color = "success"),
+                    (
+                      <IonButton disabled color={promise.color}>
+                        <IonIcon icon={checkmark} />
+                      </IonButton>
+                    ))
+                  : promise.estado === "Em execução"
+                  ? ((promise.color = "warning"),
+                    (
+                      <IonButton disabled color={promise.color}>
+                        <IonIcon icon={ellipsisHorizontal} />
+                      </IonButton>
+                    ))
+                  : ((promise.color = "danger"),
+                    (
+                      <IonButton disabled color={promise.color}>
+                        <IonIcon icon={close} />
+                      </IonButton>
+                    ))}
               </IonItem>
             ))}
 
@@ -137,16 +149,18 @@ const Promessas: React.FC = () => {
                 rotate: 0,
               }}
             >
-              <IonCardContent>
-                <IonLabel>{promises[selectedPromise].descricao}</IonLabel>
+              <IonCard color={promises[selectedPromise].color} className="card">
+                <IonCardContent>
+                  <IonLabel>{promises[selectedPromise].descricao}</IonLabel>
 
-                <p style={{ marginTop: "18px" }}>
-                  <strong>Estado:</strong> {promises[selectedPromise].estado}
-                </p>
-                <p style={{ marginTop: "5px" }}>
-                  <strong>Limite:</strong> {promises[selectedPromise].data}
-                </p>
-              </IonCardContent>
+                  <p style={{ marginTop: "18px" }}>
+                    <strong>Estado:</strong> {promises[selectedPromise].estado}
+                  </p>
+                  <p style={{ marginTop: "5px" }}>
+                    <strong>Limite:</strong> {promises[selectedPromise].data}
+                  </p>
+                </IonCardContent>
+              </IonCard>
             </motion.div>
           )}
 
