@@ -1,0 +1,38 @@
+ion-segment {
+  --background: #eeeeee;
+
+  border-radius: 0px;
+}
+ion-card-title {
+  --color: #000000;
+  margin-bottom: 5px;
+  font: 600;
+  font-weight: bold;
+  font-family: monospace;
+}
+
+ion-card-subtitle {
+  --color: #000000;
+  margin-left: 9px;
+}
+.maincard {
+  margin: 0px;
+  padding: 0px;
+  box-shadow: none;
+}
+
+.subcard {
+  margin-top: -5px;
+  border-radius: 0px;
+  box-shadow: none;
+  margin-right: 5px;
+  margin-left: 5px;
+}
+
+.motion {
+  width: 95%;
+  background-color: #ededed;
+  border-radius: 30px;
+  margin-top: 8px;
+  /* Add other styles as needed */
+}
