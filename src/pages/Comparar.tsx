@@ -50,7 +50,7 @@ export const options = {
     },
     title: {
       display: true,
-      text: "Qualidade do Ar",
+    
     },
   },
 };
