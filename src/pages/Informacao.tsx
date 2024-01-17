@@ -21,8 +21,16 @@ import {
   IonButton,
   IonCardContent,
 } from "@ionic/react";
+import "./css/informacao.css";
+
+import letter from "../assets/undraw_confidential_letter_w6ux.svg";
+import viana from "../assets/10916.png";
+
+import { motion } from "framer-motion";
+import Modal from "react-modal";
 
 interface Category {
+  id: number;
   title: string;
   content: string;
 }
@@ -47,6 +55,8 @@ const Informacao: React.FC = () => {
   );
   const [newMemberName, setNewMemberName] = useState<string>("");
   const [newMemberRole, setNewMemberRole] = useState<string>("");
+
+  const [modalIsOpen, setModalIsOpen] = useState(false);
 
   useEffect(() => {
     // Adicione os exemplos de categorias apenas uma vez durante a montagem
@@ -81,16 +91,9 @@ const Informacao: React.FC = () => {
 
   const exemplosDeCategorias: Category[] = [
     {
-      title: "Presidência",
-      content: "Informações sobre o Presidente e suas responsabilidades.",
-    },
-    {
+      id: 1,
       title: "Executivo",
       content: "Detalhes sobre o Poder Executivo e suas funções.",
-    },
-    {
-      title: "Competências",
-      content: "Competências específicas do governo local.",
     },
   ];
 
@@ -104,153 +107,103 @@ const Informacao: React.FC = () => {
           <IonTitle>Governo Local</IonTitle>
         </IonToolbar>
       </IonHeader>
+
       <IonContent>
         <div className="ion-padding">
-          {selectedCategory !== null ? (
-            <>
-              {categories[selectedCategory].title === "Executivo" ? (
-                <>
-                  <h1 className="ion-margin">Executivo</h1>
-                  {executiveMembers.map((member, index) => (
-                    <IonCard key={index}>
-                      <div className="ion-text-center ion-align-items-center">
-                        <img src={member.imagem} className="member-photo" />
-                      </div>
+          <img
+            src={letter}
+            className="image"
+            onClick={() => setModalIsOpen(true)}
+          />
 
-                      <IonCardHeader>
-                        <IonCardTitle>{member.nome}</IonCardTitle>
-                        <IonCardSubtitle>{member.partido}</IonCardSubtitle>
-                      </IonCardHeader>
-                      <IonCardContent>
-                        <IonGrid>
-                          <IonRow>
-                            <IonCol size="12">
-                              <IonLabel>{member.funcao}</IonLabel>
-                            </IonCol>
-                          </IonRow>
-                          <IonRow>
-                            <IonCol size="12">
-                              <IonLabel>
-                                <strong>Áreas Funcionais: </strong>
-                                {member.areas}
-                              </IonLabel>
-                            </IonCol>
-                          </IonRow>
-                          <IonRow>
-                            <IonCol size="12">
-                              <IonLabel>
-                                <strong>Email: </strong>
-                                {member.email}
-                              </IonLabel>
-                            </IonCol>
-                          </IonRow>
-                        </IonGrid>
-                      </IonCardContent>
-                    </IonCard>
-                  ))}
-
-                  <IonButton
-                    expand="full"
-                    onClick={() => setSelectedCategory(null)}
-                  >
-                    Retroceder
-                  </IonButton>
-                </>
-              ) : categories[selectedCategory].title === "Presidência" ? (
-                // Conteúdo para a categoria "Presidência"
-                <>
-                  <IonCard>
-                    <div className="ion-text-center ion-align-items-center">
-                      <img
-                        src={"assets/presidente.png"}
-                        className="member-photo"
-                      />
-                    </div>
-                    <IonCardHeader>
-                      <IonCardTitle>Presidência</IonCardTitle>
-                    </IonCardHeader>
-                    <IonCardContent>
-                      <p>
-                        Caras e caros vianenses, caros visitantes, caros
-                        empresários
-                      </p>
-
-                      <p>
-                        Viana do Castelo é uma cidade que sabe acolher,
-                        conhecida pela hospitalidade que a carateriza. Seja para
-                        profissionais, visitantes, residentes ou turistas, este
-                        portal pretende ser mais um veículo de informação e
-                        interface entre o Município de Viana do Castelo e o
-                        mundo.
-                      </p>
-                      <p>
-                        Enquanto ferramenta de trabalho esperamos que encontre
-                        aqui toda a informação útil, como residente que fique a
-                        par do que a cidade e o concelho têm para oferecer para
-                        o dia a dia e que, enquanto turista chegue a Viana do
-                        Castelo e aqui encontre uma ferramenta para o guiar
-                        pelos nossos museus, pelas nossas paisagens e pelo nosso
-                        património.
-                      </p>
-                      <p>
-                        Este site é um espaço público, democrático e acessível a
-                        todos. Assim o queremos, tal como pautamos o nosso
-                        trabalho na Câmara Municipal.
-                      </p>
-                      <p>Sejam, pois, Bem-vindos a Viana do Castelo!</p>
-                      <p>O Presidente da Câmara Luís Nobre</p>
-                    </IonCardContent>
-                  </IonCard>
-
-                  <IonButton
-                    expand="full"
-                    onClick={() => setSelectedCategory(null)}
-                  >
-                    Retroceder
-                  </IonButton>
-                </>
-              ) : (
-                <div>
-                  <IonCard>
-                    <IonCardHeader>
-                      <IonCardTitle>
-                        {categories[selectedCategory].title}
-                      </IonCardTitle>
-                    </IonCardHeader>
-                    <IonCardContent>
-                      <p>{categories[selectedCategory].content}</p>
-                    </IonCardContent>
-                  </IonCard>
-
-                  <IonButton
-                    expand="full"
-                    onClick={() => setSelectedCategory(null)}
-                  >
-                    Retroceder
-                  </IonButton>
-                </div>
-              )}
-            </>
-          ) : (
-            <IonCard>
-              <IonCardHeader>
-                <IonCardTitle>Categorias</IonCardTitle>
-              </IonCardHeader>
-              <IonCardContent>
-                <IonList>
-                  {categories.map((category, index) => (
-                    <IonItem
-                      key={index}
-                      onClick={() => handleSelectCategory(index)}
-                    >
-                      <IonLabel>{category.title}</IonLabel>
-                    </IonItem>
-                  ))}
-                </IonList>
-              </IonCardContent>
-            </IonCard>
-          )}
+          <p className="title" style={{ textAlign: "center" }}>
+            Carta para os cidadãos
+          </p>
         </div>
+
+        <Modal
+          className="content"
+          isOpen={modalIsOpen}
+          onRequestClose={() => setModalIsOpen(false)}
+        >
+          <IonCard>
+            <IonCardTitle style={{ textAlign: "center", top: 15 }}>
+              Presidência
+            </IonCardTitle>
+            <IonCardContent>
+              <img src={viana} className="imageV"></img>
+              <p>
+                Caras e caros vianenses, caros visitantes, caros empresários
+              </p>
+              <p>
+                Viana do Castelo é uma cidade que sabe acolher, conhecida pela
+                hospitalidade que a carateriza. Seja para profissionais,
+                visitantes, residentes ou turistas, este portal pretende ser
+                mais um veículo de informação e interface entre o Município de
+                Viana do Castelo e o mundo.
+              </p>
+              <p>
+                Enquanto ferramenta de trabalho esperamos que encontre aqui toda
+                a informação útil, como residente que fique a par do que a
+                cidade e o concelho têm para oferecer para o dia a dia e que,
+                enquanto turista chegue a Viana do Castelo e aqui encontre uma
+                ferramenta para o guiar pelos nossos museus, pelas nossas
+                paisagens e pelo nosso património.
+              </p>
+              <p>
+                Este site é um espaço público, democrático e acessível a todos.
+                Assim o queremos, tal como pautamos o nosso trabalho na Câmara
+                Municipal.
+              </p>
+              <p>Sejam, pois, Bem-vindos a Viana do Castelo!</p>
+              <p>O Presidente da Câmara Luís Nobre</p>
+            </IonCardContent>
+            <IonButton
+              className="buttone"
+              onClick={() => setModalIsOpen(false)}
+            >
+              Retroceder
+            </IonButton>
+          </IonCard>
+        </Modal>
+        <h1 style={{ textAlign: "center", top: 15 }}>Executivos</h1>
+        {executiveMembers.map((member, index) => (
+          <IonCard key={index}>
+            <div className="ion-text-center ion-align-items-center">
+              <img src={member.imagem} className="member-photo" />
+            </div>
+
+            <IonCardHeader>
+              <IonCardTitle>{member.nome}</IonCardTitle>
+              <IonCardSubtitle>{member.partido}</IonCardSubtitle>
+            </IonCardHeader>
+            <IonCardContent>
+              <IonGrid>
+                <IonRow>
+                  <IonCol size="12">
+                    <IonLabel>{member.funcao}</IonLabel>
+                  </IonCol>
+                </IonRow>
+                <IonRow>
+                  <IonCol size="12">
+                    <IonLabel>
+                      <strong>Áreas Funcionais: </strong>
+                      {member.areas}
+                    </IonLabel>
+                  </IonCol>
+                </IonRow>
+                <IonRow>
+                  <IonCol size="12">
+                    <IonLabel>
+                      <strong>Email: </strong>
+                      {member.email}
+                    </IonLabel>
+                  </IonCol>
+                </IonRow>
+              </IonGrid>
+            </IonCardContent>
+          </IonCard>
+        ))}
       </IonContent>
     </IonPage>
   );
