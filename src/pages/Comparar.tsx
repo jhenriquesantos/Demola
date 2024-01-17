@@ -15,7 +15,7 @@ import { useParams } from "react-router";
 import ExploreContainer from "../components/ExploreContainer";
 import "./Page.css";
 import { IonSelect, IonSelectOption } from "@ionic/react";
-
+import Zoom from "react-medium-image-zoom";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -59,50 +59,50 @@ const municipio = [
   {
     id: 0,
     nome: "Viana do Castelo",
-    QA: 30,
-    TU: 60,
+    QA: 36,
+    TU: 25,
     TE: 85, // Hardcoded TE value ranging from 70 to 95
   },
   {
     id: 1,
     nome: "Bragança",
-    QA: 40,
-    TU: 40,
+    QA: 22,
+    TU: 10,
     TE: 75, // Hardcoded TE value ranging from 70 to 95
   },
   {
     id: 2,
     nome: "Braga",
-    QA: 25,
+    QA: 38,
     TU: 30,
     TE: 80, // Hardcoded TE value ranging from 70 to 95
   },
   {
     id: 3,
     nome: "Porto",
-    QA: 60,
-    TU: 80,
+    QA: 38,
+    TU: 45,
     TE: 70, // Hardcoded TE value ranging from 70 to 95
   },
   {
     id: 4,
     nome: "Lisboa",
-    QA: 50,
+    QA: 38,
     TU: 55,
     TE: 95, // Hardcoded TE value ranging from 70 to 95
   },
   {
     id: 5,
     nome: "Algarve",
-    QA: 65,
-    TU: 90,
+    QA: 26,
+    TU: 55,
     TE: 75, // Hardcoded TE value ranging from 70 to 95
   },
 ];
 
 const categorias = [
   { id: 0, name: "Qualidade do Ar" },
-  { id: 1, name: "Tempo de Espera das Urgências" },
+  { id: 1, name: "Tempo de espera das Urgências" },
   { id: 2, name: "Taxa de Emprego" },
 ];
 
@@ -178,6 +178,41 @@ const Comparar: React.FC = () => {
           </IonRow>
         </IonGrid>
         <PolarArea options={options} data={data}></PolarArea>
+
+       
+              {/* Renderizar as imagens apenas quando a opção "Qualidade do Ar" estiver selecionada */}
+        {selectedCat === 0 && (
+          <>
+            <img
+              src={"assets/ar.png"}
+              className="member-photo"
+              style={{ marginTop: '20px' }}
+              alt="Imagem"
+              onClick={(e) => e.stopPropagation()}
+            />
+            <img
+              src={"assets/ar2.png"}
+              className="member-photo"
+              style={{ marginTop: '20px' }}
+              alt="Imagem"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </>
+        )}
+          {selectedCat === 1 && (
+          <>
+          <h1  style={{ marginTop: '50px', marginLeft: '10px' }}>Tempos de espera do SNS</h1>
+          <Zoom>
+            <img
+              src={"assets/mapa.png"}
+              className="member-photo"
+              style={{ marginTop: '20px' }}
+              alt="Imagem"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </Zoom> 
+          </>
+        )}
       </IonContent>
     </IonPage>
   );
