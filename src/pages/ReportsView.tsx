@@ -130,7 +130,7 @@ const ReportsView: React.FC = () => {
           <IonButtons slot="start">
             <IonMenuButton />
           </IonButtons>
-          <IonTitle>Lista de Relatórios</IonTitle>
+          <IonTitle>Lista de Ocorrências</IonTitle>
         </IonToolbar>
       </IonHeader>
 
@@ -195,16 +195,16 @@ const ReportsView: React.FC = () => {
                   <h2>{relatorio.titulo}</h2>
                   <p>{relatorio.descricao}</p>
                   <p>
-                  <IonIcon style={{ marginTop: "18px" }} icon={thumbsUp} />{" "}
-                  {relatorio.likes}{" "}
-                  <IonIcon
-                    style={{ marginTop: "18px", marginLeft: "8px" }}
-                    icon={thumbsDown}
-                  />{" "}
-                  {relatorio.dislikes}
-                </p>
+                    <IonIcon style={{ marginTop: "18px" }} icon={thumbsUp} />{" "}
+                    {relatorio.likes}{" "}
+                    <IonIcon
+                      style={{ marginTop: "18px", marginLeft: "8px" }}
+                      icon={thumbsDown}
+                    />{" "}
+                    {relatorio.dislikes}
+                  </p>
                 </IonLabel>
-                
+
                 <IonButton
                   color={relatorio.likeClicked ? "success" : "light"}
                   onClick={(e) => {

@@ -73,13 +73,13 @@ const appPages: AppPage[] = [
     mdIcon: ribbonSharp,
   },
   {
-    title: "Enviar Relatórios",
+    title: "Criar Ocorrência",
     url: "/Reports",
     iosIcon: documentSharp,
     mdIcon: documentSharp,
   },
   {
-    title: "Listagem Relatórios",
+    title: "Ocorrências",
     url: "/ReportsView",
     iosIcon: folderSharp,
     mdIcon: folderSharp,
@@ -114,9 +114,6 @@ const appPages: AppPage[] = [
     iosIcon: barChartSharp,
     mdIcon: barChartSharp,
   },
-  
-
- 
 ];
 
 const Menu: React.FC = () => {

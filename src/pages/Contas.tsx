@@ -74,7 +74,21 @@ const Contas: React.FC = () => {
     {
       id: 2,
       categoria: "Saúde",
-      valor: 8000,
+      valor: 3900,
+      subitens: ["Operação de Hospitais", "Programas de Saúde"],
+      mes: "Fevereiro",
+    },
+    {
+      id: 2,
+      categoria: "Infraestrutura",
+      valor: 3500,
+      subitens: ["Operação de Hospitais", "Programas de Saúde"],
+      mes: "Fevereiro",
+    },
+    {
+      id: 2,
+      categoria: "Assistência Social",
+      valor: 6000,
       subitens: ["Operação de Hospitais", "Programas de Saúde"],
       mes: "Fevereiro",
     },
@@ -88,10 +102,18 @@ const Contas: React.FC = () => {
     {
       id: 4,
       categoria: "Segurança Pública",
+      valor: 4500,
+      subitens: ["Salários de Policiais", "Manutenção de Veículos"],
+      mes: "Fevereiro",
+    },
+    {
+      id: 4,
+      categoria: "Cultura",
       valor: 7500,
       subitens: ["Salários de Policiais", "Manutenção de Veículos"],
       mes: "Fevereiro",
     },
+
     {
       id: 5,
       categoria: "Assistência Social",

@@ -1,7 +1,5 @@
 /* Reports.css */
 
-
-
 .custom-file-upload {
   display: inline-block;
   padding: 6px 12px;
@@ -17,19 +15,39 @@
   font-weight: bold;
   margin-bottom: 8px;
 }
-
+.campos {
+  margin-bottom: 12px;
+  background-color: #941b0c;
+  color: #fff;
+  font-weight: 600;
+  border-radius: 5px;
+}
 .custom-button {
   margin-top: 16px;
 }
 .ionicc {
-    --background: url(/public/assets/viana.png) center/cover no-repeat;
-  }
+  --background: url(/public/assets/viana.png) center/cover no-repeat;
+}
 
-  .inputWithBorders {
-    border: 1px solid #ccc;
-    border-radius: 5px; 
-  
-  }
-  .labelSpacing {
-    margin-bottom: 10px; /* Adjust the spacing as needed */
-  }
+.inputWithBorders {
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+.labelSpacing {
+  margin-bottom: 10px; /* Adjust the spacing as needed */
+}
+.form-group {
+  margin-bottom: 15px;
+}
+
+.inputWithBorders {
+  /* Your styles for input with borders */
+}
+
+.custom-file-upload {
+  /* Your styles for custom file upload */
+}
+
+.custom-form-item {
+  /* Your styles for custom form item */
+}

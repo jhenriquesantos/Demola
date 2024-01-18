@@ -20,6 +20,7 @@ import {
   IonInput,
   IonButton,
   IonCardContent,
+  IonChip,
 } from "@ionic/react";
 import "./css/informacao.css";
 
@@ -126,56 +127,79 @@ const Informacao: React.FC = () => {
           isOpen={modalIsOpen}
           onRequestClose={() => setModalIsOpen(false)}
         >
-          <IonCard>
-            <IonCardTitle style={{ textAlign: "center", top: 15 }}>
-              Presidência
-            </IonCardTitle>
-            <IonCardContent>
-              <img src={viana} className="imageV"></img>
-              <p>
-                Caras e caros vianenses, caros visitantes, caros empresários
-              </p>
-              <p>
-                Viana do Castelo é uma cidade que sabe acolher, conhecida pela
-                hospitalidade que a carateriza. Seja para profissionais,
-                visitantes, residentes ou turistas, este portal pretende ser
-                mais um veículo de informação e interface entre o Município de
-                Viana do Castelo e o mundo.
-              </p>
-              <p>
-                Enquanto ferramenta de trabalho esperamos que encontre aqui toda
-                a informação útil, como residente que fique a par do que a
-                cidade e o concelho têm para oferecer para o dia a dia e que,
-                enquanto turista chegue a Viana do Castelo e aqui encontre uma
-                ferramenta para o guiar pelos nossos museus, pelas nossas
-                paisagens e pelo nosso património.
-              </p>
-              <p>
-                Este site é um espaço público, democrático e acessível a todos.
-                Assim o queremos, tal como pautamos o nosso trabalho na Câmara
-                Municipal.
-              </p>
-              <p>Sejam, pois, Bem-vindos a Viana do Castelo!</p>
-              <p>O Presidente da Câmara Luís Nobre</p>
-            </IonCardContent>
-            <IonButton
-              className="buttone"
-              onClick={() => setModalIsOpen(false)}
-            >
-              Retroceder
-            </IonButton>
-          </IonCard>
+          <motion.div
+            className="motion2"
+            initial={{ y: 0, scale: 0, rotate: 180 }}
+            animate={{
+              y: 0,
+              scale: 1,
+              rotate: 0,
+            }}
+            transition={{
+              type: "spring",
+              stiffness: 160,
+              damping: 20,
+            }}
+          >
+            <IonCard className="maincard">
+              <IonCardTitle style={{ textAlign: "center", top: 15 }}>
+                Presidência
+              </IonCardTitle>
+              <IonCardContent>
+                <img src={viana} className="imageV"></img>
+                <p>
+                  Caras e caros vianenses, caros visitantes, caros empresários
+                </p>
+                <p>
+                  Viana do Castelo é uma cidade que sabe acolher, conhecida pela
+                  hospitalidade que a carateriza. Seja para profissionais,
+                  visitantes, residentes ou turistas, este portal pretende ser
+                  mais um veículo de informação e interface entre o Município de
+                  Viana do Castelo e o mundo.
+                </p>
+                <p>
+                  Enquanto ferramenta de trabalho esperamos que encontre aqui
+                  toda a informação útil, como residente que fique a par do que
+                  a cidade e o concelho têm para oferecer para o dia a dia e
+                  que, enquanto turista chegue a Viana do Castelo e aqui
+                  encontre uma ferramenta para o guiar pelos nossos museus,
+                  pelas nossas paisagens e pelo nosso património.
+                </p>
+                <p>
+                  Este site é um espaço público, democrático e acessível a
+                  todos. Assim o queremos, tal como pautamos o nosso trabalho na
+                  Câmara Municipal.
+                </p>
+                <p>Sejam, pois, Bem-vindos a Viana do Castelo!</p>
+                <p>O Presidente da Câmara Luís Nobre</p>
+              </IonCardContent>
+              <IonButton
+                className="buttone"
+                onClick={() => setModalIsOpen(false)}
+              >
+                Retroceder
+              </IonButton>
+            </IonCard>
+          </motion.div>
         </Modal>
-        <h1 style={{ textAlign: "center", top: 15 }}>Executivos</h1>
+
+        <IonChip outline={true} className="titulo">
+          Executivo
+        </IonChip>
+
         {executiveMembers.map((member, index) => (
           <IonCard key={index}>
             <div className="ion-text-center ion-align-items-center">
-              <img src={member.imagem} className="member-photo" />
+              <img src={member.imagem} className="shad" />
             </div>
 
             <IonCardHeader>
               <IonCardTitle>{member.nome}</IonCardTitle>
-              <IonCardSubtitle>{member.partido}</IonCardSubtitle>
+              <IonCardSubtitle>
+                <IonChip outline={true} className="partido">
+                  {member.partido}
+                </IonChip>
+              </IonCardSubtitle>
             </IonCardHeader>
             <IonCardContent>
               <IonGrid>
