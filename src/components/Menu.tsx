@@ -72,24 +72,14 @@ const appPages: AppPage[] = [
     iosIcon: ribbonSharp,
     mdIcon: ribbonSharp,
   },
-  {
-    title: "Criar Ocorrência",
-    url: "/Reports",
-    iosIcon: documentSharp,
-    mdIcon: documentSharp,
-  },
+ 
   {
     title: "Ocorrências",
-    url: "/ReportsView",
+    url: "/Reports2",
     iosIcon: folderSharp,
     mdIcon: folderSharp,
   },
-  {
-    title: "Inqueritos",
-    url: "/Inqueritos",
-    iosIcon: readerSharp,
-    mdIcon: readerSharp,
-  },
+  
   {
     title: "Fórum",
     url: "/Chat",
@@ -114,6 +104,13 @@ const appPages: AppPage[] = [
     iosIcon: barChartSharp,
     mdIcon: barChartSharp,
   },
+  {
+    title: "Meteorologia",
+    url: "/Weather",
+    iosIcon: barChartSharp,
+    mdIcon: barChartSharp,
+  },
+ 
 ];
 
 const Menu: React.FC = () => {
