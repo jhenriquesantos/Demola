@@ -60,9 +60,7 @@ export const options = {
   },
 };
 
-// Componente funcional que representa a página
 const Contas: React.FC = () => {
-  // Dados fictícios de despesas municipais com informação de mês
   const despesas = [
     {
       id: 1,
@@ -339,7 +337,7 @@ const Contas: React.FC = () => {
     labels,
     datasets: [
       {
-        label: "Dataset 1",
+        label: selectedMonth ?? "Dataset1",
         data: despesasFiltradas.map((despesa) => despesa.valor),
         backgroundColor: [
           "#023047",
@@ -354,22 +352,23 @@ const Contas: React.FC = () => {
   };
 
   return (
-    <IonPage >
-    <IonHeader>
-     <IonToolbar>
-       <IonButtons  slot="start">
-         <IonMenuButton color="dark" />
-       </IonButtons>
+    <IonPage>
+      <IonHeader>
+        <IonToolbar>
+          <IonButtons slot="start">
+            <IonMenuButton color="dark" />
+          </IonButtons>
+        </IonToolbar>
+      </IonHeader>
 
-     </IonToolbar>
-   </IonHeader>
-
-   <IonContent fullscreen className="ion-padding">
-   <IonHeader >
-       <IonToolbar>
-         <IonTitle style={{ marginBottom: '20px' }}  size="large">Despesas</IonTitle>
-       </IonToolbar>
-   </IonHeader>
+      <IonContent fullscreen className="ion-padding">
+        <IonHeader>
+          <IonToolbar>
+            <IonTitle style={{ marginBottom: "20px" }} size="large">
+              Despesas
+            </IonTitle>
+          </IonToolbar>
+        </IonHeader>
         <div style={{ height: "50vh" }}>
           <Bar
             options={{
