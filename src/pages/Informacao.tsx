@@ -26,7 +26,7 @@ import "./css/informacao.css";
 
 import letter from "../assets/undraw_confidential_letter_w6ux.svg";
 import viana from "../assets/10916.png";
-
+import "./css/toolbar.css";
 import { motion } from "framer-motion";
 import Modal from "react-modal";
 
@@ -99,17 +99,24 @@ const Informacao: React.FC = () => {
   ];
 
   return (
-    <IonPage>
-      <IonHeader>
-        <IonToolbar color="primary">
-          <IonButtons slot="start">
-            <IonMenuButton />
+    <IonPage >
+       <IonHeader>
+        <IonToolbar>
+          <IonButtons  slot="start">
+            <IonMenuButton color="dark" />
           </IonButtons>
-          <IonTitle>Governo Local</IonTitle>
+
         </IonToolbar>
       </IonHeader>
 
-      <IonContent>
+      <IonContent fullscreen className="ion-padding">
+      <IonHeader >
+          <IonToolbar>
+            <IonTitle style={{ marginBottom: '20px' }}  size="large">Governo local</IonTitle>
+          </IonToolbar>
+      </IonHeader>
+
+     
         <div className="ion-padding">
           <img
             src={letter}
@@ -182,14 +189,16 @@ const Informacao: React.FC = () => {
             </IonCard>
           </motion.div>
         </Modal>
-
-        <IonChip outline={true} className="titulo">
-          Executivo
-        </IonChip>
+        <IonHeader >
+          <IonToolbar>
+            <IonCardTitle style={{ marginTop: '20px' }}  >Executivo</IonCardTitle>
+          </IonToolbar>
+      </IonHeader>
+       
 
         {executiveMembers.map((member, index) => (
           <IonCard key={index}>
-            <div className="ion-text-center ion-align-items-center">
+            <div style={{ marginTop: '30px' }} className="ion-text-center ion-align-items-center">
               <img src={member.imagem} className="shad" />
             </div>
 

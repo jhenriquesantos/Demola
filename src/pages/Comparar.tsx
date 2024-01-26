@@ -101,9 +101,9 @@ const municipio = [
 ];
 
 const categorias = [
-  { id: 0, name: "Qualidade do Ar" },
-  { id: 1, name: "Tempo de espera das Urgências" },
-  { id: 2, name: "Taxa de Emprego" },
+  { id: 0, name: "Qualidade do ar" },
+  { id: 1, name: "Tempo de espera das urgências" },
+  { id: 2, name: "Taxa de emprego" },
 ];
 
 const Comparar: React.FC = () => {
@@ -148,17 +148,22 @@ const Comparar: React.FC = () => {
   };
 
   return (
-    <IonPage>
-      <IonHeader>
-        <IonToolbar color="primary">
-          <IonButtons slot="start">
-            <IonMenuButton />
-          </IonButtons>
-          <IonTitle>Comparar Município</IonTitle>
-        </IonToolbar>
-      </IonHeader>
+    <IonPage >
+    <IonHeader>
+     <IonToolbar>
+       <IonButtons  slot="start">
+         <IonMenuButton color="dark" />
+       </IonButtons>
 
-      <IonContent fullscreen>
+     </IonToolbar>
+   </IonHeader>
+
+   <IonContent fullscreen className="ion-padding ">
+   <IonHeader >
+       <IonToolbar>
+         <IonTitle size="large">Estatísticas</IonTitle>
+       </IonToolbar>
+   </IonHeader>
         <IonGrid>
         <IonRow style={{ marginTop: '20px' }}>
 

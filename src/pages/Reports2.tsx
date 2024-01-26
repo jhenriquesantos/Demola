@@ -6,6 +6,7 @@ Marker,
 Popup,
 useMapEvents,
 } from "react-leaflet";
+import "./css/toolbar.css";
 import {
 IonButtons,
 IonContent,
@@ -178,15 +179,16 @@ const Reports2: React.FC = () => {
                 };
 
                 return (
+                  
                 <IonPage>
-                  <IonHeader>
-                    <IonToolbar color="primary">
-                      <IonButtons slot="start">
-                        <IonMenuButton />
-                      </IonButtons>
-                      <IonTitle>Ocorrências</IonTitle>
-                    </IonToolbar>
-                  </IonHeader>
+                 <IonHeader>
+                  <IonToolbar>
+                    <IonButtons  slot="start">
+                      <IonMenuButton color="dark" />
+                    </IonButtons>
+
+                  </IonToolbar>
+                </IonHeader>
                   <IonSegment value={activeSegment} onIonChange={(e)=> {
                     const x = e.detail.value?.toString() || "parking";
                     setActiveSegment(x);
@@ -207,27 +209,21 @@ const Reports2: React.FC = () => {
                     {activeSegment === "parking" && (
                     <motion.div>
                       <div className="form-group">
-                        <IonChip outline={true} className="campos">
-                          Nome
-                        </IonChip>
+                        <h5>Nome:</h5>
                         <IonInput className="inputWithBorders" legacy type="text" value={nome} onIonChange={(e)=>
                           setNome(e.detail.value!)}
                           />
                       </div>
 
                       <div className="form-group">
-                        <IonChip outline={true} className="campos">
-                          Email
-                        </IonChip>
+                      <h5>Email:</h5>
                         <IonInput className="inputWithBorders" legacy type="email" value={email} onIonChange={(e)=>
                           setEmail(e.detail.value!)}
                           />
                       </div>
 
                       <div className="form-group">
-                        <IonChip outline={true} className="campos">
-                          Descrição do Problema
-                        </IonChip>
+                      <h5>Descrição do problema:</h5>
                         <IonTextarea className="inputWithBorders" value={descricaoProblema} onIonChange={(e)=>
                           setDescricaoProblema(e.detail.value!)}
                           rows={4}
@@ -237,7 +233,7 @@ const Reports2: React.FC = () => {
                       <div className="form-group">
                         <label htmlFor="file-upload" className="custom-file-upload" style={{
               marginTop: "10px",
-              backgroundColor: "rgb(148, 27, 12)",
+              backgroundColor: "rgb(233, 177, 66)",
               color: "white",
               padding: "10px",
               borderRadius: "5px",
@@ -258,9 +254,7 @@ const Reports2: React.FC = () => {
                         </IonItem>
                       </div>
 
-                      <IonChip outline={true} className="campos">
-                        Localizacão
-                      </IonChip>
+                      <h4>Localização:</h4>
 
                       <div>
                         <MapContainer center={userPosition || mapCenter} zoom={mapZoom}

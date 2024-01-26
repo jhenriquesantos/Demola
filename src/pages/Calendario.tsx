@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import "./css/calendario.css";
+import "./css/toolbar.css";
 import {
   IonPage,
   IonHeader,
@@ -73,16 +74,22 @@ const Calendario: React.FC = () => {
   };
 
   return (
-    <IonPage>
-      <IonHeader>
-        <IonToolbar color="primary">
-          <IonButtons slot="start">
-            <IonMenuButton />
-          </IonButtons>
-          <IonTitle>Eventos Locais</IonTitle>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent>
+    <IonPage >
+    <IonHeader>
+     <IonToolbar>
+       <IonButtons  slot="start">
+         <IonMenuButton color="dark" />
+       </IonButtons>
+
+     </IonToolbar>
+   </IonHeader>
+
+   <IonContent fullscreen className="ion-padding ">
+   <IonHeader >
+       <IonToolbar>
+         <IonTitle style={{ marginBottom: '20px' }}  size="large">Eventos Locais</IonTitle>
+       </IonToolbar>
+   </IonHeader>
         <div>
           <Calendar
             className="custom-calendar"

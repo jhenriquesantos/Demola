@@ -18,7 +18,7 @@ import {
   IonInput,
   IonButton,
 } from "@ionic/react";
-
+import "./css/toolbar.css";
 interface Topic {
   title: string;
   comments: { author: string; text: string }[];
@@ -108,18 +108,24 @@ const Chat: React.FC = () => {
   ];
 
   return (
-    <IonPage>
-      <IonHeader>
-        <IonToolbar color="primary">
-          <IonButtons slot="start">
-            <IonMenuButton />
-          </IonButtons>
-          <IonTitle>Comunidade Fórum</IonTitle>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent>
+    <IonPage >
+    <IonHeader>
+     <IonToolbar>
+       <IonButtons  slot="start">
+         <IonMenuButton color="dark" />
+       </IonButtons>
+
+     </IonToolbar>
+   </IonHeader>
+
+   <IonContent fullscreen className="ion-padding">
+   <IonHeader >
+       <IonToolbar>
+         <IonTitle size="large">Fórum</IonTitle>
+       </IonToolbar>
+   </IonHeader>
         <div className="ion-padding">
-          <h1 className="ion-margin">Comunidade Fórum</h1>
+      
 
           {selectedTopic !== null ? (
             // Tópico Selecionado e Comentários

@@ -1,0 +1,13 @@
+.weather {
+    --background: url(/public/assets/viana2.jpg) center/cover no-repeat;
+  }
+
+  .transparent-bg {
+    --ion-background-color: rgba(0, 0, 0, 0.4) !important; /* 0.2 para 20% de opacidade */
+  }
+  .black-transparent-bg {
+    background-color: rgba(0, 0, 0, 0.3) !important; /* 0.8 para 80% de opacidade */
+  }
+  .bg-transparent {
+    background: transparent;
+  }

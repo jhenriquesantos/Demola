@@ -46,12 +46,12 @@
   margin-right: auto;
   text-align: center; /* Center the text horizontally */
   margin-top: 40px; /* Adjust the top margin as needed */
-  background-color: #941b0c;
+  background-color: #e9b142;
   color: #fff;
   font-size: larger;
 }
 .partido {
-  background-color: #941b0c;
+  background-color: #cc242c;
   color: #fff;
   font-size: smaller;
   align-self: end;

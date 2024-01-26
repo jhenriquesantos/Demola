@@ -25,7 +25,11 @@ ion-menu.md ion-list-header,
 ion-menu.md ion-note {
   padding-left: 10px;
 }
-
+.logo-thumbnail {
+  width: 50%; /* Tornar o logotipo 50% menor */
+  height: auto; /* Mantenha a proporção original */
+  margin: 5px; /* Ajuste conforme necessário */
+}
 ion-menu.md ion-list#inbox-list {
   border-bottom: 1px solid var(--ion-color-step-150, #d7d8da);
 }

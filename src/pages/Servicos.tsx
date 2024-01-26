@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./css/servicos.css";
+import "./css/toolbar.css";
 import {
   IonButtons,
   IonContent,
@@ -46,14 +47,14 @@ const Servicos: React.FC = () => {
 
   return (
     <IonPage>
-      <IonHeader>
-        <IonToolbar color="primary">
-          <IonButtons slot="start">
-            <IonMenuButton />
-          </IonButtons>
-          <IonTitle>Serviços</IonTitle>
-        </IonToolbar>
-      </IonHeader>
+                 <IonHeader>
+                  <IonToolbar>
+                    <IonButtons  slot="start">
+                      <IonMenuButton color="dark" />
+                    </IonButtons>
+
+                  </IonToolbar>
+                </IonHeader>
 
       <IonSegment
         value={activeSegment}

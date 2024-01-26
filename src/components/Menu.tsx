@@ -12,138 +12,150 @@ import {
 
 import { useLocation } from "react-router-dom";
 import {
-  homeOutline,
   homeSharp,
-  documentSharp,
-  informationCircleOutline,
   informationCircleSharp,
-  readerOutline,
-  readerSharp,
-  calendarOutline,
-  calendarSharp,
-  documentOutline,
-  walletOutline,
   walletSharp,
-  chatbubblesSharp,
-  chatbubblesOutline,
-  mailOutline,
-  mailSharp,
-  folderOutline,
-  folderSharp,
-  ribbonOutline,
   ribbonSharp,
-  warningOutline,
-  warningSharp,
-  barChartSharp,
-  car,
+  folderSharp,
+  chatbubblesSharp,
+  calendarSharp,
   carSharp,
+  barChartSharp,sunny,sunnyOutline,sunnySharp
 } from "ionicons/icons";
 import "./Menu.css";
 
 interface AppPage {
-  url: string;
-  iosIcon: string;
-  mdIcon: string;
-  title: string;
+  title?: string; // Optional title for menu sections
+  url?: string; // Optional URL for menu sections
+  iosIcon?: string;
+  mdIcon?: string;
 }
-
-const appPages: AppPage[] = [
+const appPages: (AppPage & { items: AppPage[] })[] = [
   {
-    title: "Notícias",
-    url: "/Index",
-    iosIcon: homeSharp,
-    mdIcon: homeSharp,
+    title: "Município",
+    items: [
+      {
+        title: "Notícias",
+        url: "/Index",
+        iosIcon: homeSharp,
+        mdIcon: homeSharp,
+      },
+      {
+        title: "Informação",
+        url: "/Informacao",
+        iosIcon: informationCircleSharp,
+        mdIcon: informationCircleSharp,
+      },
+      {
+        title: "Despesas",
+        url: "/Contas",
+        iosIcon: walletSharp,
+        mdIcon: walletSharp,
+      },
+      {
+        title: "Compromissos",
+        url: "/Promessas",
+        iosIcon: ribbonSharp,
+        mdIcon: ribbonSharp,
+      },
+      {
+        title: "Estatísticas",
+        url: "/Comparar",
+        iosIcon: barChartSharp,
+        mdIcon: barChartSharp,
+      },
+    ],
   },
   {
-    title: "Informação",
-    url: "/Informacao",
-    iosIcon: informationCircleSharp,
-    mdIcon: informationCircleSharp,
+    title: "Cidadão",
+    items: [
+      {
+        title: "Ocorrências",
+        url: "/Reports2",
+        iosIcon: folderSharp,
+        mdIcon: folderSharp,
+      },
+      {
+        title: "Fórum",
+        url: "/Chat",
+        iosIcon: chatbubblesSharp,
+        mdIcon: chatbubblesSharp,
+      },
+      
+    ],
   },
   {
-    title: "Despesas",
-    url: "/Contas",
-    iosIcon: walletSharp,
-    mdIcon: walletSharp,
+    title: "Explorar",
+    items: [
+      
+      {
+        title: "Eventos locais",
+        url: "/Calendario",
+        iosIcon: calendarSharp,
+        mdIcon: calendarSharp,
+      },
+      {
+        title: "Servicos",
+        url: "/Servicos",
+        iosIcon: carSharp,
+        mdIcon: carSharp,
+      },
+     
+      {
+        title: "Meteorologia",
+        url: "/Weather",
+        iosIcon: sunnySharp,
+        mdIcon: sunnySharp,
+      },
+    ],
   },
-  {
-    title: "Compromissos",
-    url: "/Promessas",
-    iosIcon: ribbonSharp,
-    mdIcon: ribbonSharp,
-  },
- 
-  {
-    title: "Ocorrências",
-    url: "/Reports2",
-    iosIcon: folderSharp,
-    mdIcon: folderSharp,
-  },
-  
-  {
-    title: "Fórum",
-    url: "/Chat",
-    iosIcon: chatbubblesSharp,
-    mdIcon: chatbubblesSharp,
-  },
-  {
-    title: "Eventos locais",
-    url: "/Calendario",
-    iosIcon: calendarSharp,
-    mdIcon: calendarSharp,
-  },
-  {
-    title: "Servicos",
-    url: "/Servicos",
-    iosIcon: carSharp,
-    mdIcon: carSharp,
-  },
-  {
-    title: "Comparar",
-    url: "/Comparar",
-    iosIcon: barChartSharp,
-    mdIcon: barChartSharp,
-  },
-  {
-    title: "Meteorologia",
-    url: "/Weather",
-    iosIcon: barChartSharp,
-    mdIcon: barChartSharp,
-  },
- 
 ];
+
+  
+   
 
 const Menu: React.FC = () => {
   const location = useLocation();
 
+ 
   return (
     <IonMenu contentId="main" type="overlay">
-      <IonContent>
-        <IonList id="inbox-list">
-          <IonListHeader>Viana do Castelo</IonListHeader>
-          <IonItem lines="none"></IonItem>
-          {appPages.map((appPage, index) => (
-            <IonMenuToggle key={index} autoHide={false}>
-              <IonItem
-                className={location.pathname === appPage.url ? "selected" : ""}
-                routerLink={appPage.url}
-                routerDirection="none"
-                lines="none"
-                detail={false}
-              >
-                <IonIcon
-                  aria-hidden="true"
-                  slot="start"
-                  ios={appPage.iosIcon}
-                  md={appPage.mdIcon}
-                />
-                <IonLabel>{appPage.title}</IonLabel>
-              </IonItem>
-            </IonMenuToggle>
-          ))}
-        </IonList>
-      </IonContent>
-    </IonMenu>
+    <IonContent>
+      <IonList id="inbox-list" lines="none">
+  
+        {appPages.map((section, sectionIndex) => (
+          <React.Fragment key={sectionIndex}>
+            {section.title && <IonListHeader>{section.title}</IonListHeader>}
+            {section.items.map((appPage, pageIndex) => (
+              <IonMenuToggle key={pageIndex} autoHide={false}>
+                <IonItem
+                  className={location.pathname === appPage.url ? "selected" : ""}
+                  routerLink={appPage.url}
+                  routerDirection="none"
+                  lines="none"
+                  detail={false}
+                >
+                  <IonIcon
+                    aria-hidden="true"
+                    slot="start"
+                    ios={appPage.iosIcon}
+                    md={appPage.mdIcon}
+                  />
+                  <IonLabel>{appPage.title}</IonLabel>
+                </IonItem>
+                
+              </IonMenuToggle>
+            ))}
+          </React.Fragment>
+        ))}
+      </IonList>
+      <IonItem lines="none" id="logo-item" className="ion-align-items-center">
+          <img src="/assets/logo.png" alt="Viana Logo" className="logo-thumbnail" />
+        
+        </IonItem>
+    </IonContent>
+  </IonMenu>
+  
   );
 };
 

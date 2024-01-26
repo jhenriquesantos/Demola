@@ -21,6 +21,7 @@ import { color, motion } from "framer-motion";
 import { checkmark, close, ellipsisHorizontal } from "ionicons/icons";
 import speaker from "../assets/undraw_candidate_ubwv.svg";
 import "./css/promessas.css";
+import "./css/toolbar.css";
 
 const Promessas: React.FC = () => {
   const [promises, setPromises] = useState([
@@ -92,23 +93,31 @@ const Promessas: React.FC = () => {
   }, [selectedPromise]);
 
   return (
-    <IonPage>
-      <IonHeader>
-        <IonToolbar color="primary">
-          <IonButtons slot="start">
-            <IonMenuButton />
-          </IonButtons>
-          <IonTitle>Lista de compromissos</IonTitle>
-        </IonToolbar>
-        <div className="ion-padding">
+  
+      <IonPage >
+    <IonHeader>
+     <IonToolbar>
+       <IonButtons  slot="start">
+         <IonMenuButton color="dark" />
+       </IonButtons>
+
+     </IonToolbar>
+   </IonHeader>
+  
+   <IonContent fullscreen className="ion-padding">
+   <IonHeader >
+       <IonToolbar>
+         <IonTitle style={{ marginBottom: '10px' }}  size="large">Compromissos</IonTitle>
+       </IonToolbar>
+       <div className="ion-padding">
           <img src={speaker} className="image" />
           <p className="title">
             Compromissos feitos pelo candidato no início do mandato
           </p>
         </div>
-      </IonHeader>
-      <IonContent fullscreen>
-        <IonList>
+   </IonHeader>
+
+        <IonList style={{ marginTop: '20px' }}>
           {promises
             .slice(0, selectedPromise !== null ? selectedPromise + 1 : 1) // Render items up to the selectedPromise index or 1 if no promise is selected
             .map((promise) => (

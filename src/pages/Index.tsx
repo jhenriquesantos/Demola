@@ -4,7 +4,7 @@ import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import Zoom from "react-medium-image-zoom";
 import "./css/index.css";
-
+import "./css/toolbar.css";
 import {
   IonButtons,
   IonContent,
@@ -73,17 +73,22 @@ const Index: React.FC = () => {
   };
 
   return (
-    <IonPage style={{ backgroundColor: "#f0f0f0" }}>
-      <IonHeader>
-        <IonToolbar color="primary">
-          <IonButtons slot="start">
-            <IonMenuButton />
+    <IonPage >
+       <IonHeader>
+        <IonToolbar>
+          <IonButtons  slot="start">
+            <IonMenuButton color="dark" />
           </IonButtons>
-          <IonTitle>Notícias</IonTitle>
+
         </IonToolbar>
       </IonHeader>
 
-      <IonContent className="ion-padding ionicc">
+      <IonContent fullscreen className="ion-padding ionicc">
+      <IonHeader >
+          <IonToolbar>
+            <IonTitle style={{ marginBottom: '20px' }}  size="large">Notícias</IonTitle>
+          </IonToolbar>
+      </IonHeader>
         {selectedNews && selectedNews.images.length > 1 ? (
           <div className="slider-container">
             <Slider {...sliderSettings}>

@@ -16,7 +16,7 @@ import {
   IonCardContent,
   IonText,
 } from "@ionic/react";
-
+import "./css/toolbar.css";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -354,16 +354,22 @@ const Contas: React.FC = () => {
   };
 
   return (
-    <IonPage>
-      <IonHeader>
-        <IonToolbar color="primary">
-          <IonButtons slot="start">
-            <IonMenuButton />
-          </IonButtons>
-          <IonTitle>Despesas do Município</IonTitle>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent fullscreen>
+    <IonPage >
+    <IonHeader>
+     <IonToolbar>
+       <IonButtons  slot="start">
+         <IonMenuButton color="dark" />
+       </IonButtons>
+
+     </IonToolbar>
+   </IonHeader>
+
+   <IonContent fullscreen className="ion-padding">
+   <IonHeader >
+       <IonToolbar>
+         <IonTitle style={{ marginBottom: '20px' }}  size="large">Despesas</IonTitle>
+       </IonToolbar>
+   </IonHeader>
         <div style={{ height: "50vh" }}>
           <Bar
             options={{
