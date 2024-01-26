@@ -1,0 +1,5 @@
+.horizontal-line {
+  border-top: 1px solid #ccc; /* Change the color and size as needed */
+  margin: 20px 0; /* Adjust margin as needed */
+  margin-top: -2px;
+}

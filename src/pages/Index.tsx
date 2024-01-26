@@ -73,22 +73,23 @@ const Index: React.FC = () => {
   };
 
   return (
-    <IonPage >
-       <IonHeader>
+    <IonPage>
+      <IonHeader>
         <IonToolbar>
-          <IonButtons  slot="start">
+          <IonButtons slot="start">
             <IonMenuButton color="dark" />
           </IonButtons>
-
         </IonToolbar>
       </IonHeader>
 
       <IonContent fullscreen className="ion-padding ionicc">
-      <IonHeader >
+        <IonHeader>
           <IonToolbar>
-            <IonTitle style={{ marginBottom: '20px' }}  size="large">Notícias</IonTitle>
+            <IonTitle style={{ marginBottom: "20px" }} size="large">
+              Notícias
+            </IonTitle>
           </IonToolbar>
-      </IonHeader>
+        </IonHeader>
         {selectedNews && selectedNews.images.length > 1 ? (
           <div className="slider-container">
             <Slider {...sliderSettings}>

@@ -20,9 +20,13 @@ import {
   chatbubblesSharp,
   calendarSharp,
   carSharp,
-  barChartSharp,sunny,sunnyOutline,sunnySharp
+  barChartSharp,
+  sunny,
+  sunnyOutline,
+  sunnySharp,
 } from "ionicons/icons";
 import "./Menu.css";
+import Divider from "../pages/css/Divider";
 
 interface AppPage {
   title?: string; // Optional title for menu sections
@@ -68,6 +72,7 @@ const appPages: (AppPage & { items: AppPage[] })[] = [
   },
   {
     title: "Cidadão",
+
     items: [
       {
         title: "Ocorrências",
@@ -81,13 +86,11 @@ const appPages: (AppPage & { items: AppPage[] })[] = [
         iosIcon: chatbubblesSharp,
         mdIcon: chatbubblesSharp,
       },
-      
     ],
   },
   {
     title: "Explorar",
     items: [
-      
       {
         title: "Eventos locais",
         url: "/Calendario",
@@ -100,7 +103,7 @@ const appPages: (AppPage & { items: AppPage[] })[] = [
         iosIcon: carSharp,
         mdIcon: carSharp,
       },
-     
+
       {
         title: "Meteorologia",
         url: "/Weather",
@@ -111,51 +114,50 @@ const appPages: (AppPage & { items: AppPage[] })[] = [
   },
 ];
 
-  
-   
-
 const Menu: React.FC = () => {
   const location = useLocation();
 
- 
   return (
     <IonMenu contentId="main" type="overlay">
-    <IonContent>
-      <IonList id="inbox-list" lines="none">
-  
-        {appPages.map((section, sectionIndex) => (
-          <React.Fragment key={sectionIndex}>
-            {section.title && <IonListHeader>{section.title}</IonListHeader>}
-            {section.items.map((appPage, pageIndex) => (
-              <IonMenuToggle key={pageIndex} autoHide={false}>
-                <IonItem
-                  className={location.pathname === appPage.url ? "selected" : ""}
-                  routerLink={appPage.url}
-                  routerDirection="none"
-                  lines="none"
-                  detail={false}
-                >
-                  <IonIcon
-                    aria-hidden="true"
-                    slot="start"
-                    ios={appPage.iosIcon}
-                    md={appPage.mdIcon}
-                  />
-                  <IonLabel>{appPage.title}</IonLabel>
-                </IonItem>
-                
-              </IonMenuToggle>
-            ))}
-          </React.Fragment>
-        ))}
-      </IonList>
-      <IonItem lines="none" id="logo-item" className="ion-align-items-center">
-          <img src="/assets/logo.png" alt="Viana Logo" className="logo-thumbnail" />
-        
+      <IonContent>
+        <IonList id="inbox-list" lines="none">
+          {appPages.map((section, sectionIndex) => (
+            <React.Fragment key={sectionIndex}>
+              {section.title && <IonListHeader>{section.title}</IonListHeader>}
+              <Divider></Divider>
+              {section.items.map((appPage, pageIndex) => (
+                <IonMenuToggle key={pageIndex} autoHide={false}>
+                  <IonItem
+                    className={
+                      location.pathname === appPage.url ? "selected" : ""
+                    }
+                    routerLink={appPage.url}
+                    routerDirection="none"
+                    lines="none"
+                    detail={false}
+                  >
+                    <IonIcon
+                      aria-hidden="true"
+                      slot="start"
+                      ios={appPage.iosIcon}
+                      md={appPage.mdIcon}
+                    />
+                    <IonLabel>{appPage.title}</IonLabel>
+                  </IonItem>
+                </IonMenuToggle>
+              ))}
+            </React.Fragment>
+          ))}
+        </IonList>
+        <IonItem lines="none" id="logo-item" className="containers">
+          <img
+            src="/assets/logo.png"
+            alt="Viana Logo"
+            className="logo-thumbnail"
+          />
         </IonItem>
-    </IonContent>
-  </IonMenu>
-  
+      </IonContent>
+    </IonMenu>
   );
 };
 
