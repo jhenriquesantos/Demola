@@ -1,5 +1,10 @@
 ion-menu {
-  --ion-background-color: rgba(255, 255, 255, 0.9); /* Adjust the alpha value as needed */
+  --ion-background-color: rgba(
+    255,
+    255,
+    255,
+    1
+  ); /* Adjust the alpha value as needed */
 }
 
 ion-menu ion-content {
@@ -28,8 +33,10 @@ ion-menu.md ion-note {
 .logo-thumbnail {
   width: 50%; /* Tornar o logotipo 50% menor */
   height: auto; /* Mantenha a proporção original */
-  margin: 5px; /* Ajuste conforme necessário */
+  margin: 5px auto; /* Ajuste conforme necessário */
+  display: block; /* Ensure the image is treated as a block element */
 }
+
 ion-menu.md ion-list#inbox-list {
   border-bottom: 1px solid var(--ion-color-step-150, #d7d8da);
 }
