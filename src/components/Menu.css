@@ -137,3 +137,6 @@ ion-item.selected {
   color: #333; /* Cor desejada */
   margin: 0;
 }
+.custom-menu {
+  background-color: white !important;
+}

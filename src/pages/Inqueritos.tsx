@@ -84,14 +84,14 @@ const Inqueritos: React.FC = () => {
     // Exibir perguntas do inquérito selecionado
     return (
       <IonPage>
-        <IonHeader>
+        <IonHeader class="ion-no-border">
           <IonToolbar color="primary">
             <IonButtons slot="start">
               <IonBackButton defaultHref="/" />
             </IonButtons>
             <IonTitle>{inqueritos[inqueritoSelecionado].nome}</IonTitle>
           </IonToolbar>
-        </IonHeader>
+        </IonHeader >
         <IonContent className="ion-padding">
           <IonList>
             {inqueritos[inqueritoSelecionado].perguntas.map(

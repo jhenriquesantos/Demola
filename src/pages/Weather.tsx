@@ -47,7 +47,7 @@ const [weather, setWeather] = useState<any>(null);
     };
     return translationMap[description] || description;
     };
-
+  
     useEffect(() => {
     const fetchWeatherData = async () => {
     try {
@@ -134,15 +134,7 @@ const [weather, setWeather] = useState<any>(null);
     });
     return (
     <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonButtons slot="start">
-            <IonMenuButton color="light" />
-          </IonButtons>
-
-        </IonToolbar>
-      </IonHeader>
-
+    
       <IonContent fullscreen className="ion-padding weather">
 
         <IonCard className="black-transparent-bg" style={{ margin: '0', width: '100%', marginTop: '20px' }}>

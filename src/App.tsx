@@ -8,9 +8,9 @@ import {
 import { IonReactRouter } from "@ionic/react-router";
 import { Redirect, Route } from "react-router-dom";
 import Menu from "./components/Menu";
-import Page from "./pages/Page";
+
 import Reports from "./pages/Weather";
-import ReportsView from "./pages/ReportsView";
+
 import Contas from "./pages/Contas";
 import Promessas from "./pages/Promessas";
 import Chat from "./pages/Chat";
@@ -19,6 +19,7 @@ import Inqueritos from "./pages/Inqueritos";
 import Weather from "./pages/Weather";
 import Servicos from "./pages/Servicos";
 import Comparar from "./pages/Comparar";
+
 import Reports2 from "./pages/Reports2";
 import Index from "./pages/Index";
 /* Core CSS required for Ionic components to work properly */
@@ -55,7 +56,7 @@ const App: React.FC = () => {
             </Route>
             <Route path="/Chat" component={Chat} exact />
             <Route path="/Weather" component={Weather} exact />
-            <Route path="/ReportsView" component={ReportsView} exact />
+            
             <Route path="/Promessas" component={Promessas} exact />
             <Route path="/Contas" component={Contas} exact />
             <Route path="/Calendario" component={Calendario} exact />
@@ -63,10 +64,11 @@ const App: React.FC = () => {
             <Route path="/Informacao" component={Informacao} exact />
             <Route path="/Servicos" component={Servicos} exact />
             <Route path="/Reports2" component={Reports2} exact />
+          
             <Route path="/Comparar" component={Comparar} exact />
             <Route path="/Index" component={Index} exact />
             <Route path="/page/:name" exact={true}>
-              <Page />
+             
             </Route>
             <Route> </Route>
           </IonRouterOutlet>

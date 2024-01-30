@@ -181,7 +181,7 @@ const Reports2: React.FC = () => {
                 return (
                   
                 <IonPage>
-                 <IonHeader>
+                 <IonHeader class="ion-no-border">
                   <IonToolbar>
                     <IonButtons  slot="start">
                       <IonMenuButton color="dark" />
@@ -193,6 +193,7 @@ const Reports2: React.FC = () => {
                     const x = e.detail.value?.toString() || "parking";
                     setActiveSegment(x);
                     }}
+                    className="custom-segment" 
                     >
                     <IonSegmentButton value="parking">
                       <IonLabel>Criar ocorrências</IonLabel>

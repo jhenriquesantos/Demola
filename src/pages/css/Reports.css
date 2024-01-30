@@ -25,9 +25,7 @@
 .custom-button {
   margin-top: 16px;
 }
-.ionicc {
-  --background: url(/public/assets/viana.png) center/cover no-repeat;
-}
+
 
 .inputWithBorders {
   border: 1px solid #ccc;
@@ -40,14 +38,6 @@
   margin-bottom: 15px;
 }
 
-.inputWithBorders {
-  /* Your styles for input with borders */
-}
-
-.custom-file-upload {
-  /* Your styles for custom file upload */
-}
-
-.custom-form-item {
-  /* Your styles for custom form item */
+.custom-segment {
+  background-color: white !important;
 }

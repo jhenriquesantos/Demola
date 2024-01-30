@@ -13,7 +13,8 @@ import {
 } from "@ionic/react";
 import { useParams } from "react-router";
 import ExploreContainer from "../components/ExploreContainer";
-import "./Page.css";
+
+
 import { IonSelect, IonSelectOption } from "@ionic/react";
 import Zoom from "react-medium-image-zoom";
 import {
@@ -149,7 +150,7 @@ const Comparar: React.FC = () => {
 
   return (
     <IonPage >
-    <IonHeader>
+    <IonHeader class="ion-no-border">
      <IonToolbar>
        <IonButtons  slot="start">
          <IonMenuButton color="dark" />
@@ -159,7 +160,7 @@ const Comparar: React.FC = () => {
    </IonHeader>
 
    <IonContent fullscreen className="ion-padding ">
-   <IonHeader >
+   <IonHeader class="ion-no-border" >
        <IonToolbar>
          <IonTitle size="large">Estatísticas</IonTitle>
        </IonToolbar>

@@ -75,7 +75,7 @@ const Calendario: React.FC = () => {
 
   return (
     <IonPage >
-    <IonHeader>
+    <IonHeader class="ion-no-border">
      <IonToolbar>
        <IonButtons  slot="start">
          <IonMenuButton color="dark" />
@@ -85,7 +85,7 @@ const Calendario: React.FC = () => {
    </IonHeader>
 
    <IonContent fullscreen className="ion-padding ">
-   <IonHeader >
+   <IonHeader class="ion-no-border" >
        <IonToolbar>
          <IonTitle style={{ marginBottom: '20px' }}  size="large">Eventos Locais</IonTitle>
        </IonToolbar>

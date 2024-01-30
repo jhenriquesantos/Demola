@@ -36,3 +36,7 @@ ion-card-subtitle {
   margin-top: 8px;
   /* Add other styles as needed */
 }
+
+.custom-segment {
+  background-color: white !important;
+}

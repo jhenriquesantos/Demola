@@ -1,5 +1,20 @@
-  ion-toolbar {
-    --background: transparent;
-    --ion-color-base: transparent !important;
-    --border-color: transparent;
-    }
+ion-toolbar {
+  --background: transparent;
+  --ion-color-base: transparent !important;
+  --border-color: transparent;
+  --border: none;
+}
+
+.no-border {
+  --border-width: 0 !important;
+  --border-color: transparent !important;
+  border: none !important;
+}
+
+/* Apply styles only on Android devices */
+ion-toolbar.platform-android {
+  --background: transparent;
+  --ion-color-base: transparent !important;
+  --border-color: transparent;
+  --border: none;
+}

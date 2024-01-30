@@ -100,7 +100,7 @@ const Informacao: React.FC = () => {
 
   return (
     <IonPage >
-       <IonHeader>
+       <IonHeader class="ion-no-border">
         <IonToolbar>
           <IonButtons  slot="start">
             <IonMenuButton color="dark" />
@@ -110,7 +110,7 @@ const Informacao: React.FC = () => {
       </IonHeader>
 
       <IonContent fullscreen className="ion-padding">
-      <IonHeader >
+      <IonHeader class="ion-no-border" >
           <IonToolbar>
             <IonTitle style={{ marginBottom: '20px' }}  size="large">Governo local</IonTitle>
           </IonToolbar>
@@ -189,7 +189,7 @@ const Informacao: React.FC = () => {
             </IonCard>
           </motion.div>
         </Modal>
-        <IonHeader >
+        <IonHeader class="ion-no-border" >
           <IonToolbar>
             <IonCardTitle style={{ marginTop: '20px' }}  >Executivo</IonCardTitle>
           </IonToolbar>
