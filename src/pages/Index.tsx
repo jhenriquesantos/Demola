@@ -1,15 +1,16 @@
-import React, { useState } from "react";
+import React, { useState,useRef } from "react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import Zoom from "react-medium-image-zoom";
 import "./css/index.css";
 import "./css/toolbar.css";
-
-import { heart,heartOutline,share,shareOutline,bookmark,bookmarkOutline,chevronDown,chevronUp } from 'ionicons/icons';
+import joaoImage from "../assets/joao.jpg";
+import { heart,heartOutline,share,shareOutline,bookmark,bookmarkOutline,chevronDown,chevronUp,person,home,search } from
+'ionicons/icons';
 import {
-IonButtons,
-IonContent,
+IonButtons,IonFooter,
+IonContent,IonSearchbar,
 IonHeader,
 IonMenuButton,
 IonPage,
@@ -62,22 +63,54 @@ const Index: React.FC = () => {
 const [favoriteStates, setFavoriteStates] = useState<boolean[]>(Array(newsData.length).fill(false));
   const [favoriteStates2, setFavoriteStates2] = useState<boolean[]>(Array(newsData.length).fill(false));
     const [expandedCardIndex, setExpandedCardIndex] = useState<number | null>(0);
+    const contentRef = useRef<HTMLIonContentElement | null>(null);
       const handleFavoriteClick = (index: number) => {
       const newFavoriteStates = [...favoriteStates];
+      
       newFavoriteStates[index] = !newFavoriteStates[index];
       setFavoriteStates(newFavoriteStates);
       };
-
+      const [homeIconClicked, setHomeIconClicked] = useState(false);
+      const [homeIconClicked2, setHomeIconClicked2] = useState(false);
       const handleFavoriteClick2 = (index: number) => {
       const newFavoriteStates = [...favoriteStates2];
+      
       newFavoriteStates[index] = !newFavoriteStates[index];
       setFavoriteStates2(newFavoriteStates);
       };
-
+      const homeIconColor = homeIconClicked ? 'rgb(171, 144, 55)' : 'rgb(0, 0, 0)';
+      const homeIconColor2 = homeIconClicked2 ? 'rgb(171, 144, 55)' : 'rgb(0, 0, 0)';
       const handleCardClick = (index: number) => {
       setExpandedCardIndex(expandedCardIndex === index ? null : index);
       };
-
+      
+    const scrollToTop= () => {
+        contentRef.current && contentRef.current.scrollToTop();
+        
+    };
+    const [searchBarVisible, setSearchBarVisible] = useState(false);
+    const handleSearchClick = async () => {
+      setSearchBarVisible(!searchBarVisible);
+      setHomeIconClicked2(true);
+      // Aguarde a rolagem
+      await scrollToTop();
+  
+      // Aguarde um pouco antes de redefinir o estado para false
+      setTimeout(() => {
+        setHomeIconClicked2(false);
+      }, 300); // Ajuste o tempo conforme necessário
+    };
+    const handleHomeClick = async () => {
+      setHomeIconClicked(true);
+      setSearchBarVisible(false);
+      // Aguarde a rolagem
+      await scrollToTop();
+  
+      // Aguarde um pouco antes de redefinir o estado para false
+      setTimeout(() => {
+        setHomeIconClicked(false);
+      }, 300); // Ajuste o tempo conforme necessário
+    };
       const sliderSettings = {
       dots: true,
       infinite: true,
@@ -97,8 +130,8 @@ const [favoriteStates, setFavoriteStates] = useState<boolean[]>(Array(newsData.l
           </IonToolbar>
         </IonHeader>
 
-        <IonContent fullscreen className="ion-padding ">
-
+        <IonContent fullscreen className="ion-padding " ref={contentRef} scrollEvents={true}>
+        {searchBarVisible && <IonSearchbar placeholder="Procurar" />}
           <div>
             {newsData.map((news, index) => (
             <IonCard key={index}>
@@ -143,21 +176,22 @@ const [favoriteStates, setFavoriteStates] = useState<boolean[]>(Array(newsData.l
                     marginTop: '30px',
                     fontSize: '24px',
                   }} />
-                                <IonIcon icon={shareOutline} style={{
+                    <IonIcon icon={shareOutline} style={{
                     color: 'black',
                     marginLeft: '10px',
                     marginTop: '30px',
                     fontSize: '24px',
                   }} />
                   </IonButtons>
-                  <IonButtons slot="end" className="bookmark-button" aria-label="Favorite" onClick={() => handleFavoriteClick2(index)}>
-                  <IonIcon icon={favoriteStates2[index] ? bookmark : bookmarkOutline} style={{
+                  <IonButtons slot="end" className="bookmark-button" aria-label="Favorite" onClick={()=>
+                    handleFavoriteClick2(index)}>
+                    <IonIcon icon={favoriteStates2[index] ? bookmark : bookmarkOutline} style={{
                     color: favoriteStates2[index] ? 'black' : 'black',
                     marginLeft: '10px',
                     marginTop: '30px',
                     fontSize: '24px',
                   }} />
-                </IonButtons>
+                  </IonButtons>
                 </div>
               </IonCardContent>
               )}
@@ -166,6 +200,36 @@ const [favoriteStates, setFavoriteStates] = useState<boolean[]>(Array(newsData.l
           </div>
 
         </IonContent>
+        <IonFooter className="white-footer">
+          <IonToolbar>
+          <IonButtons slot="start" onClick={handleHomeClick}>
+            <IonIcon
+              icon={home}
+              style={{
+                marginLeft: '20px',
+                fontSize: '24px',
+                color: homeIconColor, 
+              }}
+            />
+          </IonButtons>
+          <IonButtons slot="start" onClick={handleSearchClick}>
+            <IonIcon
+              icon={search}
+              style={{
+                marginLeft: '20px',
+                fontSize: '24px',
+                color: homeIconColor2, 
+              }}
+            />
+          </IonButtons>
+            <IonButtons slot="end">
+            <IonThumbnail slot="start" className="rounded-thumbnail" style={{ marginRight: '30px' }}>
+              <img alt="Silhouette of mountains" src={joaoImage} />
+            </IonThumbnail>
+             
+            </IonButtons>
+          </IonToolbar>
+        </IonFooter>
       </IonPage>
       );
       };

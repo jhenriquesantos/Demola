@@ -47,11 +47,20 @@
   display: flex;
   align-items: center;
 }
-
+.white-footer {
+  background-color: white;
+  
+}
 /* Pode adicionar isso se quiser um espaçamento entre os ícones */
 .ion-row-buttons ion-icon {
   margin-right: 10px;
 }
 .bookmark-button {
   margin-left: auto;
+}
+.rounded-thumbnail {
+  border-radius: 50%;
+  overflow: hidden;
+  width: 2rem; /* Ajuste conforme necessário */
+  height: 2rem; /* Ajuste conforme necessário */
 }

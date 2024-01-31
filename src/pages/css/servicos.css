@@ -40,3 +40,7 @@ ion-card-subtitle {
 .custom-segment {
   background-color: white !important;
 }
+.background {
+  background: url(/public/assets/nublado.jpg) no-repeat center center fixed;
+  background-size: cover;
+}

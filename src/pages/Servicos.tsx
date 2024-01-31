@@ -326,7 +326,7 @@ const [weather, setWeather] = useState<any>(null);
             <IonRow>
               <IonCol size="12">
                 {/* Primeiro card */}
-                <IonCard style={{ margin: '0', width: '100%', marginTop: '20px' }}>
+                <IonCard style={{ margin: '0', width: '100%', marginTop: '20px' }} >
                   <IonCardHeader>
                     <IonCardTitle >Previsão Meteorológica</IonCardTitle>
                   </IonCardHeader>
