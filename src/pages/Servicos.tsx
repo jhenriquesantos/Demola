@@ -66,6 +66,7 @@ const [weather, setWeather] = useState<any>(null);
     const translateWeatherDescription = (description: string): string => {
     const translationMap: { [key: string]: string } = {
     'clear': 'Céu Limpo',
+    'clear sky': 'Céu Limpo',
     'clouds': 'Nublado',
     'drizzle': 'Chuvisco',
     'rain': 'Chuva',
