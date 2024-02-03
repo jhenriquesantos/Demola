@@ -367,7 +367,7 @@ const Contas: React.FC = () => {
    <IonContent fullscreen className="ion-padding">
    <IonHeader class="ion-no-border" >
        <IonToolbar>
-         <IonTitle style={{ marginBottom: '20px' }}  size="large">Despesas</IonTitle>
+       <IonTitle style={{marginLeft:'-12px' }} size="large"><strong>Despesas</strong></IonTitle>
        </IonToolbar>
    </IonHeader>
         <div style={{ height: "50vh" }}>
@@ -380,20 +380,23 @@ const Contas: React.FC = () => {
           />
         </div>
         <IonList>
-          <IonItem>
-            <IonLabel>Mês:</IonLabel>
-            <IonSelect
-              value={selectedMonth}
-              placeholder="Selecione um mês"
-              onIonChange={(e) => setSelectedMonth(e.detail.value)}
-            >
-              {todosOsMeses.map((mes) => (
-                <IonSelectOption key={mes} value={mes}>
-                  {mes}
-                </IonSelectOption>
-              ))}
-            </IonSelect>
-          </IonItem>
+        <IonItem>
+  <IonLabel>Mês:</IonLabel>
+  <IonSelect
+    value={selectedMonth}
+    placeholder="Selecione um mês"
+    onIonChange={(e) => setSelectedMonth(e.detail.value)}
+    // Add the "label" property with the label text
+    label="Mês"
+  >
+    {todosOsMeses.map((mes) => (
+      <IonSelectOption key={mes} value={mes}>
+        {mes}
+      </IonSelectOption>
+    ))}
+  </IonSelect>
+</IonItem>
+
 
           {despesasFiltradas.map((despesa) => (
             <IonCard key={despesa.id}>

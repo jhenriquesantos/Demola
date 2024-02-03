@@ -36,7 +36,7 @@ const [activeSegment, setActiveSegment] = useState("weather"); // Initialize the
 const [weather, setWeather] = useState<any>(null);
   const [forecast, setForecast] = useState<any>(null);
 
-    console.log(activeSegment);
+   
 
     const parkingData = [
     { name: "Campo da Agonia", spaces: 150, occupied: 20 },
@@ -83,6 +83,7 @@ const [weather, setWeather] = useState<any>(null);
     'tornado': 'Tornado',
     'overcast clouds': 'Nublado',
     'broken clouds': 'Nublado',
+    'scattered clouds': 'Nuvens dispersas',
     };
     return translationMap[description] || description;
     };

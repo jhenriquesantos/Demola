@@ -6,7 +6,10 @@ Marker,
 Popup,
 useMapEvents,
 } from "react-leaflet";
+import { getFirestore, collection, addDoc } from 'firebase/firestore';
 import "./css/toolbar.css";
+import app from './firebaseConfig';
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import {
 IonButtons,
 IonContent,
@@ -19,7 +22,7 @@ IonInput,IonSearchbar, IonCard,IonCardContent,IonCardHeader,IonCardSubtitle,IonC
 IonTextarea,
 IonButton,
 IonLabel,IonList,
-IonItem,
+IonItem,IonDatetime ,
 IonImg,
 IonAlert,
 IonChip,IonSegment,IonSegmentButton,IonIcon
@@ -30,7 +33,8 @@ import { car, document, list } from "ionicons/icons";
 import L from "leaflet"; // Import Leaflet library
 import { motion } from "framer-motion";
 import { thumbsUp, thumbsDown } from "ionicons/icons"; // Importa os ícones do Ionicons
-
+import axios from 'axios';
+import {  useMapEvent } from 'react-leaflet';
 interface Relatorio {
 id: string;
 titulo: string;
@@ -78,12 +82,12 @@ const Reports2: React.FC = () => {
     // Adicione mais relatórios conforme necessário
   ]);
 
-
+  const db = getFirestore(app);
   const [relatorioSelecionado, setRelatorioSelecionado] =
   useState<Relatorio | null>(null);
     const [showAlertErroEliminar, setShowAlertErroEliminar] = useState(false);
     const [searchText, setSearchText] = useState<string>("");
-
+    const dataAtual = new Date().toISOString(); 
       const handleClickRelatorio = (relatorio: Relatorio) => {
       setRelatorioSelecionado(relatorio);
       };
@@ -121,11 +125,33 @@ const Reports2: React.FC = () => {
       );
       }
       };
-
+      const [streetName, setStreetName] = useState<string | null>(null);
+      const [freguesia, setFreguesia] = useState<string | null>(null);
       const handleSearchTextChange = (e: CustomEvent) => {
       setSearchText(e.detail.value || "");
       };
-
+      const getStreetDetails = async (latitude: number, longitude: number) => {
+        try {
+          const response = await axios.get(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+          if (response.data && response.data.address) {
+            const streetDetails = {
+              streetName: response.data.address.road || 'Nome da rua não disponível',
+              freguesia: response.data.address.suburb || 'Freguesia não disponível',
+            };
+            return streetDetails;
+          }
+          return {
+            streetName: 'Nome da rua não disponível',
+            freguesia: 'Freguesia não disponível',
+          };
+        } catch (error) {
+          console.error('Erro ao obter detalhes da rua:', error);
+          return {
+            streetName: 'Nome da rua não disponível',
+            freguesia: 'Freguesia não disponível',
+          };
+        }
+      };
       const filteredRelatorios = relatorios.filter(
       (relatorio) =>
       relatorio.titulo.toLowerCase().includes(searchText.toLowerCase()) ||
@@ -133,30 +159,45 @@ const Reports2: React.FC = () => {
       );
       const [nome, setNome] = useState("");
       const [email, setEmail] = useState("");
+      const [titulo, setTitulo] = useState("");
+      
       const [descricaoProblema, setDescricaoProblema] = useState("");
       const [localizacao, setLocalizacao] = useState<[number, number] | null>(null);
         const [mapCenter, setMapCenter] = useState<[number, number]>([
           41.6932, -8.8329,
           ]); // Default to Viana do Castelo
+          const [localizacaoMarcada, setLocalizacaoMarcada] = useState<null | { lat: number, lng: number }>(null);
+
           const [mapZoom, setMapZoom] = useState(13);
           const [imagem, setImagem] = useState<File | null>(null);
             const [showAlert, setShowAlert] = useState(false);
-            const [userPosition, setUserPosition] = useState<[number, number] | null>(
-              null
-              );
-              const [activeSegment, setActiveSegment] = useState("parking"); // Initialize the active segment
+            
+              const [activeSegment, setActiveSegment] = useState("lista"); // Initialize the active segment
               useEffect(() => {
               console.log("updated");
               }, [localizacao]);
 
-              const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-                const files = e.target.files;
-                if (files && files.length > 0) {
-                setImagem(files[0]);
-                }
-                };
-                const handleMapClick = (e: any) => {
-                setLocalizacao([e.latlng.lat, e.latlng.lng]);
+           
+              const [details, setDetails] = useState<{ streetName: string; freguesia: string }>({
+                streetName: "",
+                freguesia: "",
+              });
+              const handleMapClick = async (e: L.LeafletMouseEvent) => {
+                const latlng = e.latlng;
+                setLocalizacaoMarcada({ lat: latlng.lat, lng: latlng.lng });
+            
+                // Obtém o nome da rua e freguesia
+                const details = await getStreetDetails(latlng.lat, latlng.lng);
+                setDetails(details);  // Armazena os detalhes no estado
+                setStreetName(details.streetName);
+                setFreguesia(details.freguesia);
+              };
+              
+                
+              
+                const MapEvents = () => {
+                  useMapEvent('click', handleMapClick);
+                  return null;
                 };
 
                 const MapEventsHandler: React.FC = () => {
@@ -166,17 +207,59 @@ const Reports2: React.FC = () => {
 
                 return null; // Return null since we don't need to render anything for this component
                 };
-
-                const submitReport = () => {
-
-                setNome("");
-                setEmail("");
-                setDescricaoProblema("");
-                setLocalizacao(null);
-                setImagem(null);
-
-                setShowAlert(true);
+                const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+                  const files = event.target.files;
+                  if (files && files.length > 0) {
+                    setImagem(files[0]);
+                  }
                 };
+                
+                const submitReport = async () => {
+                  setNome("");
+                  setEmail("");
+                  setDescricaoProblema("");
+                  setLocalizacao(null);
+                  setImagem(null);
+                  setLocalizacaoMarcada(null);
+                  setStreetName("");
+                  setFreguesia("");
+                  setTitulo("");
+                
+                  if (imagem) {
+                    const storage = getStorage(app);
+                    const storageRef = ref(storage, `Ocorrencias/${imagem.name}`);
+                    await uploadBytes(storageRef, imagem);
+                    const imageUrl = await getDownloadURL(storageRef);
+                
+                    try {
+                      const docRef = await addDoc(collection(db, 'Ocorrencias'), {
+                        nome,
+                        email,
+                        descricaoProblema,
+                        imagem: imageUrl,
+                        localizacao: details,
+                        rua: streetName,
+                        freguesia: freguesia,
+                        data: dataAtual,
+                      });
+                
+                      console.log('Relatório gravado com sucesso:', docRef.id);
+                      setShowAlert(true); // Mova esta chamada para dentro do bloco try para evitar chamadas duplicadas
+                
+                      // Limpar detalhes após o relatório ser enviado com sucesso
+                      setDetails({ streetName: "", freguesia: "" });
+                    } catch (error) {
+                      console.error('Erro ao gravar relatório:', error);
+                      setShowAlertErroEliminar(true); // Mostrar alerta de erro em caso de falha
+                    }
+                  } else {
+                    console.error('A imagem é nula. Não foi possível enviar o relatório.');
+                    setShowAlertErroEliminar(true); // Mostrar alerta de erro em caso de falha
+                  }
+                };
+                
+                
+              
 
                 return (
                   
@@ -190,45 +273,43 @@ const Reports2: React.FC = () => {
                   </IonToolbar>
                 </IonHeader>
                   <IonSegment value={activeSegment} onIonChange={(e)=> {
-                    const x = e.detail.value?.toString() || "parking";
+                    const x = e.detail.value?.toString() || "criar";
                     setActiveSegment(x);
                     }}
                     className="custom-segment" 
                     >
-                    <IonSegmentButton value="parking">
-                      <IonLabel>Criar ocorrências</IonLabel>
-                      <IonIcon icon={document}></IonIcon>
-                    </IonSegmentButton>
-                    <IonSegmentButton value="medic">
+                
+                    <IonSegmentButton value="lista">
                       <IonLabel>Listagem ocorrências</IonLabel>
                       <IonIcon icon={list}></IonIcon>
+                    </IonSegmentButton>
+                    <IonSegmentButton value="criar">
+                      <IonLabel>Criar ocorrências</IonLabel>
+                      <IonIcon icon={document}></IonIcon>
                     </IonSegmentButton>
                   </IonSegment>
 
 
                   <IonContent className="ion-padding">
-                    {activeSegment === "parking" && (
+                    {activeSegment === "criar" && (
                     <motion.div>
                       <div className="form-group">
                         <h5>Nome:</h5>
-                        <IonInput className="inputWithBorders" legacy type="text" value={nome} onIonChange={(e)=>
-                          setNome(e.detail.value!)}
-                          />
+                        <IonInput type="text" value={nome} onIonChange={(e) => setNome(e.detail.value!)} />
                       </div>
 
                       <div className="form-group">
                       <h5>Email:</h5>
-                        <IonInput className="inputWithBorders" legacy type="email" value={email} onIonChange={(e)=>
-                          setEmail(e.detail.value!)}
-                          />
+                      <IonInput  type="email" value={email} onIonChange={(e) => setEmail(e.detail.value!)} />
                       </div>
-
+                      
+                      <div className="form-group">
+                      <h5>Título:</h5>
+                      <IonInput  type="text" value={titulo} onIonChange={(e) => setTitulo(e.detail.value!)} />
+                      </div>
                       <div className="form-group">
                       <h5>Descrição do problema:</h5>
-                        <IonTextarea className="inputWithBorders" value={descricaoProblema} onIonChange={(e)=>
-                          setDescricaoProblema(e.detail.value!)}
-                          rows={4}
-                          />
+                      <IonTextarea value={descricaoProblema} onIonChange={(e) => setDescricaoProblema(e.detail.value!)} rows={4} />
                       </div>
 
                       <div className="form-group">
@@ -256,21 +337,30 @@ const Reports2: React.FC = () => {
                       </div>
 
                       <h4>Localização:</h4>
-
                       <div>
-                        <MapContainer center={userPosition || mapCenter} zoom={mapZoom}
-                          style={{ height: "300px", width: "100%" }}>
-                          <TileLayer
-                            url="https://tile.thunderforest.com/landscape/{z}/{x}/{y}.png?apikey=2a5363446e19499299b9865b6141de34"
-                            attribution='&copy; <a href="https://www.thunderforest.com/">Thunderforest</a> contributors' />
-                          {/* Your other map components */}
-                          {localizacao && (
-                          <Marker position={localizacao} icon={L.divIcon({ className: "custom-marker" , html: "📍" })}>
-                            <Popup>Localização selecionada</Popup>
-                          </Marker>
-                          )}
-                        </MapContainer>
-                      </div>
+                      <MapContainer center={mapCenter} zoom={mapZoom} style={{ height: '300px', width: '100%' }}>
+                  <MapEvents />
+                  <TileLayer
+                    url="https://tile.thunderforest.com/neighbourhood/{z}/{x}/{y}.png?apikey=bd982e34e2c240d88e3968a804df3380"
+                  
+                  />
+                  {/* Seus outros componentes do mapa */}
+                  {localizacaoMarcada && (
+                    <Marker position={localizacaoMarcada} icon={L.divIcon({ className: 'custom-marker', html: '📍' })}>
+                     
+                    </Marker>
+                  )}
+                </MapContainer>
+
+                {localizacaoMarcada && (
+                  <div>
+                    <h4>Localização Marcada</h4>
+                    <p>Latitude: {localizacaoMarcada.lat.toFixed(6)} Longitude: {localizacaoMarcada.lng.toFixed(6)} </p>
+                    <p>Rua: {streetName || 'Ainda não escolheu a rua'}</p>
+                    <p>Freguesia: {freguesia || 'Ainda não escolheu a rua'}</p>
+                  </div>
+      )}
+    </div>
 
                       <IonButton expand="full" onClick={submitReport} className="custom-button">
                         Enviar Relatório
@@ -278,7 +368,7 @@ const Reports2: React.FC = () => {
                     </motion.div>
                     )}
 
-                    {activeSegment === "medic" && (<motion.div>
+                    {activeSegment === "lista" && (<motion.div>
 
                       <IonSearchbar value={searchText} onIonInput={handleSearchTextChange} placeholder="Procurar" />
 
@@ -364,7 +454,7 @@ const Reports2: React.FC = () => {
                       />
 
                       <IonAlert isOpen={showAlert} onDidDismiss={()=> setShowAlert(false)}
-                        header={"Registro Efetuado com Sucesso"}
+                        header={"Aviso"}
                         message={"O relatório foi enviado com sucesso."}
                         buttons={["OK"]}
                         />

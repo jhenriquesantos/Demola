@@ -29,7 +29,7 @@ import viana from "../assets/10916.png";
 import "./css/toolbar.css";
 import { motion } from "framer-motion";
 import Modal from "react-modal";
-
+Modal.setAppElement('#root');
 interface Category {
   id: number;
   title: string;
@@ -97,7 +97,14 @@ const Informacao: React.FC = () => {
       content: "Detalhes sobre o Poder Executivo e suas funções.",
     },
   ];
-
+  const customStyles = {
+ 
+    content: {
+      border: 'none', // Remover a borda
+      padding: '0',   // Remover o preenchimento interno
+      boxShadow: 'none !important', // Remover a sombra usando !important para garantir precedência
+    },
+  };
   return (
     <IonPage >
        <IonHeader class="ion-no-border">
@@ -112,7 +119,7 @@ const Informacao: React.FC = () => {
       <IonContent fullscreen className="ion-padding">
       <IonHeader class="ion-no-border" >
           <IonToolbar>
-            <IonTitle style={{ marginBottom: '20px' }}  size="large">Governo local</IonTitle>
+          <IonTitle style={{marginLeft:'-17px'}} size="large"><strong>Governo local</strong></IonTitle>
           </IonToolbar>
       </IonHeader>
 
@@ -130,10 +137,10 @@ const Informacao: React.FC = () => {
         </div>
 
         <Modal
-          className="content"
-          isOpen={modalIsOpen}
-          onRequestClose={() => setModalIsOpen(false)}
-        >
+  isOpen={modalIsOpen}
+  onRequestClose={() => setModalIsOpen(false)}
+  style={customStyles}
+>
           <motion.div
             className="motion2"
             initial={{ y: 0, scale: 0, rotate: 180 }}
