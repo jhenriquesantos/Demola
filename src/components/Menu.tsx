@@ -10,7 +10,7 @@ import {
   IonMenuToggle,
 } from "@ionic/react";
 
-import { useLocation,useHistory } from "react-router-dom";
+import { useLocation, useHistory } from "react-router-dom";
 import {
   homeSharp,
   informationCircleSharp,
@@ -20,7 +20,10 @@ import {
   chatbubblesSharp,
   calendarSharp,
   carSharp,
-  barChartSharp,sunny,sunnyOutline,sunnySharp
+  barChartSharp,
+  sunny,
+  sunnyOutline,
+  sunnySharp,
 } from "ionicons/icons";
 import "./Menu.css";
 
@@ -34,6 +37,12 @@ const appPages: (AppPage & { items: AppPage[] })[] = [
   {
     title: "Município",
     items: [
+      {
+        title: "Login",
+        url: "/Login",
+        iosIcon: homeSharp,
+        mdIcon: homeSharp,
+      },
       {
         title: "Notícias",
         url: "/Index",
@@ -81,13 +90,11 @@ const appPages: (AppPage & { items: AppPage[] })[] = [
         iosIcon: chatbubblesSharp,
         mdIcon: chatbubblesSharp,
       },
-      
     ],
   },
   {
     title: "Explorar",
     items: [
-      
       {
         title: "Eventos locais",
         url: "/Calendario",
@@ -100,15 +107,9 @@ const appPages: (AppPage & { items: AppPage[] })[] = [
         iosIcon: carSharp,
         mdIcon: carSharp,
       },
-     
-     
-  
     ],
   },
 ];
-
-  
-   
 
 const Menu: React.FC = () => {
   const location = useLocation();
@@ -133,11 +134,13 @@ const Menu: React.FC = () => {
                 <IonMenuToggle key={pageIndex} autoHide={false}>
                   <IonItem
                     key={`item-${sectionIndex}-${pageIndex}`}
-                    className={location.pathname === appPage.url ? "selected" : ""}
+                    className={
+                      location.pathname === appPage.url ? "selected" : ""
+                    }
                     onClick={() => handleMenuItemClick(appPage.url || "")}
                     lines="none"
                     detail={false}
-                    style={{ marginTop: '10px', marginBottom: '10px' }}
+                    style={{ marginTop: "10px", marginBottom: "10px" }}
                   >
                     <IonIcon
                       aria-hidden="true"
@@ -153,7 +156,11 @@ const Menu: React.FC = () => {
           ))}
         </IonList>
         <IonItem lines="none" id="logo-item" className="ion-align-items-center">
-          <img src="/assets/logo.png" alt="Viana Logo" className="logo-thumbnail" />
+          <img
+            src="/assets/logo.png"
+            alt="Viana Logo"
+            className="logo-thumbnail"
+          />
         </IonItem>
       </IonContent>
     </IonMenu>

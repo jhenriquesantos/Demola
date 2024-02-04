@@ -17,6 +17,7 @@ import Inqueritos from "./pages/Inqueritos";
 
 import Servicos from "./pages/Servicos";
 import Comparar from "./pages/Comparar";
+import Login from "./pages/Login";
 
 import Reports2 from "./pages/Reports2";
 import Index from "./pages/Index";
@@ -44,7 +45,7 @@ setupIonicReact();
 
 const App: React.FC = () => {
   return (
-    <IonApp >
+    <IonApp>
       <IonReactRouter>
         <IonSplitPane contentId="main">
           <Menu />
@@ -53,8 +54,7 @@ const App: React.FC = () => {
               <Redirect to="/Index" />
             </Route>
             <Route path="/Chat" component={Chat} exact />
-         
-            
+
             <Route path="/Promessas" component={Promessas} exact />
             <Route path="/Contas" component={Contas} exact />
             <Route path="/Calendario" component={Calendario} exact />
@@ -62,12 +62,11 @@ const App: React.FC = () => {
             <Route path="/Informacao" component={Informacao} exact />
             <Route path="/Servicos" component={Servicos} exact />
             <Route path="/Reports2" component={Reports2} exact />
-          
+
             <Route path="/Comparar" component={Comparar} exact />
             <Route path="/Index" component={Index} exact />
-            <Route path="/page/:name" exact={true}>
-             
-            </Route>
+            <Route path="/Login" component={Login} exact />
+            <Route path="/page/:name" exact={true}></Route>
             <Route> </Route>
           </IonRouterOutlet>
         </IonSplitPane>

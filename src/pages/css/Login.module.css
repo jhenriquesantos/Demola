@@ -1,0 +1,48 @@
+.login {
+  width: 90%;
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 2rem;
+  --ion-background-color: #ffffff;
+}
+
+.customBackground {
+  --ion-background-color: linear-gradient(to Top, #ab9037ba, #ffffff);
+}
+
+.imagelogin {
+  width: 40%;
+  height: 40%;
+  display: block; /* Ensures the image is treated as a block element */
+  margin-left: auto; /* Auto margin for horizontal centering */
+  margin-right: auto; /* Auto margin for horizontal centering */
+  margin-top: -2rem;
+  margin-bottom: -2rem;
+}
+
+.logo {
+  width: 75%;
+  max-width: 20rem;
+  margin: 1.2rem auto;
+  margin-top: -0.8rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.actions {
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+.signup {
+  margin-top: 1rem;
+  background-color: #ffffff;
+}
+
+@media (min-width: 768px) {
+  .control {
+    align-items: center;
+    flex-direction: row;
+  }
+}

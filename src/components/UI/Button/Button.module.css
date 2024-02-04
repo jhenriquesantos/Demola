@@ -1,0 +1,31 @@
+.button {
+  font: inherit;
+  border: 1px solid #ab9037;
+  background: #ab9037;
+  color: white;
+  padding: 0.75rem 3.5rem;
+  cursor: pointer;
+  font-size: 1.15rem;
+  border-radius: 30px;
+  margin-top: 12px;
+}
+
+.button:hover,
+.button:active {
+  background: #f6aa1c;
+  border-color: #f6aa1c;
+}
+
+.button:focus {
+  outline: none;
+}
+
+button:disabled,
+button:focus:disabled,
+button:hover:disabled,
+button:active:disabled {
+  background: #ccc;
+  border-color: #ccc;
+  color: #666666;
+  cursor: not-allowed;
+}
