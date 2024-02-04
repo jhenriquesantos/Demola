@@ -8,11 +8,16 @@ import React, {
   FormEvent,
 } from "react";
 
-import Card from "../components/UI/Card/Card";
 import style from "./css/Login.module.css";
 import Button from "../components/UI/Button/Button";
 import AuthContext from "../components/context/auth-context";
 import Input from "../components/UI/Input/Input";
+
+import logo1 from "../assets/undraw_login_re_4vu2.svg";
+import logo2 from "../assets/undraw_unlock_re_a558.svg";
+import logo3 from "../assets/undraw_unlock_re_a558W.svg";
+import logo4 from "../assets/undraw_unlock_re_a558Y.svg";
+import logo5 from "../assets/undraw_authentication_re_svpt.svg";
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -25,10 +30,13 @@ import {
   IonCard,
   IonContent,
   IonHeader,
+  IonIcon,
   IonMenuButton,
   IonPage,
+  IonTitle,
   IonToolbar,
 } from "@ionic/react";
+import { lockClosed } from "ionicons/icons";
 
 interface EmailState {
   value: string;
@@ -90,7 +98,8 @@ const Login: React.FC = (props) => {
   useEffect(() => {
     const identifier: NodeJS.Timeout = setTimeout(() => {
       console.log("check validity");
-      setFormIsValid(emailIsValid ?? (false && passIsValid) ?? false);
+      console.log("email: " + emailIsValid, "pass: " + passIsValid);
+      setFormIsValid((prevFormIsValid) => emailIsValid! && passIsValid!);
     }, 500);
 
     return () => {
@@ -120,9 +129,9 @@ const Login: React.FC = (props) => {
     if (formIsValid) {
       console.log("Form is valid. Logging in...");
       ctx.onLogin(emailState.value, passState.value);
-    } else if (!formIsValid) {
+    } else if (!emailIsValid) {
       emailInputRef.current?.focus();
-    } else {
+    } else if (!passIsValid) {
       passInputRef.current?.focus();
     }
   };
@@ -137,8 +146,13 @@ const Login: React.FC = (props) => {
         </IonToolbar>
       </IonHeader>
 
-      <IonContent fullscreen className="ion-padding " scrollEvents={true}>
+      <IonContent
+        fullscreen
+        className={`${style.customBackground}`}
+        scrollEvents={true}
+      >
         <IonCard className={style.login}>
+          <img src="/assets/logo.png" className={style.logo}></img>
           <form onSubmit={submitHandler}>
             <Input
               ref={emailInputRef}
@@ -149,7 +163,7 @@ const Login: React.FC = (props) => {
               value={emailState.value}
               onChange={emailChangeHandler}
               onBlur={validateEmailHandler}
-            />
+            ></Input>
             <Input
               ref={passInputRef}
               isValid={passIsValid}
@@ -167,6 +181,9 @@ const Login: React.FC = (props) => {
               <Button className={style.btn} onClick={ctx.onLogout}>
                 Logout
               </Button>
+              <button className={style.signup}>
+                Não possui conta? Clique aqui
+              </button>
             </div>
           </form>
           {ctx.isLoggedIn && <h4>Logged</h4>}

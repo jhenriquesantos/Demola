@@ -1,37 +1,44 @@
-.control {
-  margin: 1rem 0;
-  display: flex;
-  align-items: stretch;
-  flex-direction: column;
-}
-
-.control label,
-.control input {
-  display: block;
-}
-
-.control label {
-  font-weight: bold;
-  flex: 1;
-  color: #464646;
-  margin-bottom: 0.5rem;
-}
-
-.control input {
-  flex: 3;
-  font: inherit;
-  padding: 0.35rem 0.35rem;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-}
-
-.control input:focus {
+input {
+  background: 0;
+  border: 0;
   outline: none;
-  border-color: #ab903762;
-  background: #f6aa1c54;
+  width: 80vw;
+  max-width: 400px;
+  font-size: 1.5em;
+  transition: padding 0.3s 0.2s ease;
+
+  &:focus {
+    padding-bottom: 5px;
+  }
+
+  &:focus + .line {
+    &:after {
+      transform: scaleX(1);
+    }
+  }
 }
 
-.control.invalid input {
-  border-color: red;
-  background: #fbdada;
+.field {
+  position: relative;
+  margin-bottom: 2rem;
+  .line {
+    width: 100%;
+    height: 3px;
+    position: absolute;
+    bottom: -8px;
+    background: #bdc3c7;
+
+    &:after {
+      content: " ";
+      position: absolute;
+      float: right;
+      width: 100%;
+      height: 3px;
+
+      transform: scalex(0);
+      transition: transform 0.3s ease;
+
+      background: #ab9037;
+    }
+  }
 }

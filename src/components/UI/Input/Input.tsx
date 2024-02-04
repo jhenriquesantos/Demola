@@ -39,15 +39,19 @@ const Input = React.forwardRef<InputRef, InputProps>((props, ref) => {
         props.isValid === false ? styles.invalid : ""
       }`}
     >
-      <label htmlFor={props.id}>{props.label}</label>
-      <input
-        ref={inputRef}
-        type={props.type}
-        id={props.id}
-        value={props.value}
-        onChange={props.onChange}
-        onBlur={props.onBlur}
-      />
+      {/* <label htmlFor={props.id}>{props.label}</label> */}
+      <div className={styles.field}>
+        <input
+          ref={inputRef}
+          placeholder={props.label}
+          type={props.type}
+          id={props.id}
+          value={props.value}
+          onChange={props.onChange}
+          onBlur={props.onBlur}
+        />
+        <div className={styles.line}></div>
+      </div>
     </div>
   );
 });
