@@ -221,15 +221,10 @@ const Login: React.FC = (props) => {
                       <Button type="submit" className={style.btn}>
                         Login
                       </Button>
-                      <Button className={style.btn} onClick={ctx.onLogout}>
-                        Logout
+                      <Button className={style.btn} onClick={handleButtonClick}>
+                        Registar
                       </Button>
-                      <button
-                        onClick={handleButtonClick}
-                        className={style.signup}
-                      >
-                        Não possui conta? Clique aqui
-                      </button>
+                    
                     </div>
                   </form>
                 </IonCard>

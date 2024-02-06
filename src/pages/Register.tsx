@@ -13,16 +13,21 @@ import style from "./css/Login.module.css";
 import Button from "../components/UI/Button/Button";
 import AuthContext from "../components/context/auth-context";
 import Input from "../components/UI/Input/Input";
-
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  serverTimestamp,
+} from "firebase/firestore";
 import "./css/index.css";
 import "./css/toolbar.css";
-
+import { getAuth, createUserWithEmailAndPassword } from "firebase/auth";
 import {
   IonButtons,
   IonCard,
   IonContent,
   IonHeader,
-  IonIcon,
+  IonIcon,IonBackButton,
   IonMenuButton,
   IonPage,
   IonTitle,
@@ -196,12 +201,36 @@ const Register: React.FC = (props) => {
   const emptyFunction = () => {
     //notEmptyMDF
   };
-
-  const submitHandler = (event: FormEvent) => {
+  
+  const submitHandler = async (event: FormEvent) => {
     event.preventDefault();
 
     if (formIsValid && passState.value === CpassState) {
-      console.log("Form is valid. Registering...");
+      const auth = getAuth();
+      const db = getFirestore();
+      try {
+        const userCredential = await createUserWithEmailAndPassword(
+          auth,
+          emailState.value,
+          passState.value
+        );
+        const user = userCredential.user;
+
+        // Adicionar dados do usuário à coleção "Utilizadores"
+        await addDoc(collection(db, "Utilizadores"), {
+          email: user.email,
+          nif: NIFState.value,
+          nome: nameState.value,
+          imagem: "https://firebasestorage.googleapis.com/v0/b/demola-12912.appspot.com/o/Utilizadores%2Futilizador.png?alt=media&token=52cd3169-c177-49b5-ad12-e6157bbd3cb4",
+          criacao: serverTimestamp(),
+        });
+
+        // Registration successful, do something like redirect to another page
+        console.log("User registered successfully:", user);
+        history.push("/Login");
+      } catch (error) {
+        console.error("Error registering user:", error);
+      }
     } else if (!nameIsValid) {
       nameInputRef.current?.focus();
     } else if (!NIFIsValid) {
@@ -212,13 +241,12 @@ const Register: React.FC = (props) => {
       passInputRef.current?.focus();
     }
   };
-
   return (
     <IonPage>
-      <IonHeader className="ion-no-border">
+      <IonHeader class="ion-no-border">
         <IonToolbar>
           <IonButtons slot="start">
-            <IonMenuButton color="dark" />
+            <IonBackButton defaultHref="/Index" color="dark" />
           </IonButtons>
         </IonToolbar>
       </IonHeader>
@@ -288,9 +316,7 @@ const Register: React.FC = (props) => {
                 Registar
               </Button>
 
-              <button onClick={handleButtonClick} className={style.signup}>
-                Já possui conta? Clique aqui
-              </button>
+             
             </div>
           </form>
         </IonCard>
