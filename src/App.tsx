@@ -21,9 +21,9 @@ import Login from "./pages/Login";
 
 import Reports2 from "./pages/Reports2";
 import Index from "./pages/Index";
-import UserProfile from './pages/UserProfile';
 /* Core CSS required for Ionic components to work properly */
 import "@ionic/react/css/core.css";
+import UserProfile from "./pages/UserProfile";
 
 /* Basic CSS for apps built with Ionic */
 import "@ionic/react/css/normalize.css";
@@ -41,6 +41,7 @@ import "@ionic/react/css/display.css";
 /* Theme variables */
 import "./theme/variables.css";
 import Informacao from "./pages/Informacao";
+import Register from "./pages/Register";
 
 setupIonicReact();
 
@@ -66,7 +67,7 @@ const App: React.FC = () => {
             <Route path="/Comparar" component={Comparar} exact />
             <Route path="/Index" component={Index} exact />
             <Route path="/Login" component={Login} exact />
-            
+            <Route path="/Register" component={Register} exact />
             <Route path="/page/:name" exact={true}></Route>
             <Route> </Route>
           </IonRouterOutlet>

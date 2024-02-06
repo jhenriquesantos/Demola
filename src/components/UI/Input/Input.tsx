@@ -50,7 +50,11 @@ const Input = React.forwardRef<InputRef, InputProps>((props, ref) => {
           onChange={props.onChange}
           onBlur={props.onBlur}
         />
-        <div className={styles.line}></div>
+        <div
+          className={`${styles.line} ${
+            props.isValid === false ? styles.invalid : ""
+          }`}
+        ></div>
       </div>
     </div>
   );
