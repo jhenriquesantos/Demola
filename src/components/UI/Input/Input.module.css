@@ -42,3 +42,9 @@ input {
     }
   }
 }
+
+.invalid {
+  .line {
+    background: red;
+  }
+}

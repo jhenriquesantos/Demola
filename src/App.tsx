@@ -42,6 +42,7 @@ import "@ionic/react/css/display.css";
 /* Theme variables */
 import "./theme/variables.css";
 import Informacao from "./pages/Informacao";
+import Register from "./pages/Register";
 
 setupIonicReact();
 
@@ -69,6 +70,7 @@ const App: React.FC = () => {
             <Route path="/Comparar" component={Comparar} exact />
             <Route path="/Index" component={Index} exact />
             <Route path="/Login" component={Login} exact />
+            <Route path="/Register" component={Register} exact />
             <Route path="/page/:name" exact={true}></Route>
             <Route> </Route>
           </IonRouterOutlet>

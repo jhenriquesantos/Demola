@@ -7,20 +7,12 @@ import React, {
   ChangeEvent,
   FormEvent,
 } from "react";
+import { useHistory } from "react-router-dom";
 
 import style from "./css/Login.module.css";
 import Button from "../components/UI/Button/Button";
 import AuthContext from "../components/context/auth-context";
 import Input from "../components/UI/Input/Input";
-
-import logo1 from "../assets/undraw_login_re_4vu2.svg";
-import logo2 from "../assets/undraw_unlock_re_a558.svg";
-import logo3 from "../assets/undraw_unlock_re_a558W.svg";
-import logo4 from "../assets/undraw_unlock_re_a558Y.svg";
-import logo5 from "../assets/undraw_authentication_re_svpt.svg";
-
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
 
 import "./css/index.css";
 import "./css/toolbar.css";
@@ -77,7 +69,12 @@ const passReducer = (
 const Login: React.FC = (props) => {
   const [formIsValid, setFormIsValid] = useState(false);
 
+  const history = useHistory();
   const ctx = useContext(AuthContext);
+
+  const handleButtonClick = () => {
+    history.push("/Register");
+  };
 
   const emailInputRef = useRef<HTMLInputElement>(null);
   const passInputRef = useRef<HTMLInputElement>(null);
@@ -181,7 +178,7 @@ const Login: React.FC = (props) => {
               <Button className={style.btn} onClick={ctx.onLogout}>
                 Logout
               </Button>
-              <button className={style.signup}>
+              <button onClick={handleButtonClick} className={style.signup}>
                 Não possui conta? Clique aqui
               </button>
             </div>
