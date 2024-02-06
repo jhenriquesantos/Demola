@@ -109,6 +109,11 @@ title: "Servicos",
 url: "/Servicos",
 iosIcon: carSharp,
 mdIcon: carSharp,
+},{
+  title: "Perfil",
+  url: "/Perfil", // O URL da página de perfil
+  iosIcon: carSharp, // Ícone para iOS
+  mdIcon: carSharp, // Ícone para Android
 },
 ],
 },

@@ -115,7 +115,7 @@ const [news, setNews] = useState<Array<{ title: string; subtitle: string; imagem
 
           const handleProfileClick = () => {
             // Navegue para a página de perfil quando a imagem do usuário for clicada
-            history.push('/Servicos');
+            history.push('/Perfil');
             console.log("sdasd")
           };
           const handleHomeClick = async () => {

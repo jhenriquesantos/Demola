@@ -21,6 +21,7 @@ import Login from "./pages/Login";
 
 import Reports2 from "./pages/Reports2";
 import Index from "./pages/Index";
+import Perfil from './pages/Perfil';
 /* Core CSS required for Ionic components to work properly */
 import "@ionic/react/css/core.css";
 
@@ -54,7 +55,7 @@ const App: React.FC = () => {
               <Redirect to="/Login" />
             </Route>
             <Route path="/Chat" component={Chat} exact />
-            
+            <Route path="/Perfil" component={Perfil} exact />
             <Route path="/Promessas" component={Promessas} exact />
             <Route path="/Contas" component={Contas} exact />
             <Route path="/Calendario" component={Calendario} exact />
@@ -62,10 +63,10 @@ const App: React.FC = () => {
             <Route path="/Informacao" component={Informacao} exact />
             <Route path="/Servicos" component={Servicos} exact />
             <Route path="/Reports2" component={Reports2} exact />
-
             <Route path="/Comparar" component={Comparar} exact />
             <Route path="/Index" component={Index} exact />
             <Route path="/Login" component={Login} exact />
+            
             <Route path="/page/:name" exact={true}></Route>
             <Route> </Route>
           </IonRouterOutlet>
