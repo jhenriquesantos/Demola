@@ -30,12 +30,12 @@ IonCol,
 IonIcon,
 } from "@ionic/react";
 import { useHistory } from 'react-router-dom';
-import { getFirestore, collection, getDocs,where } from 'firebase/firestore';
+import { getFirestore, collection, getDocs,where,setDoc,doc,getDoc } from 'firebase/firestore';
 import { getAuth, signOut, onAuthStateChanged } from "firebase/auth";
 
 const Index: React.FC = () => {
 
-const [news, setNews] = useState<Array<{ title: string; subtitle: string; imagem: string[]; description: string; data:
+const [news, setNews] = useState<Array<{ id:string,title: string; subtitle: string; imagem: string[]; description: string; data:
   string; logo: string; }>>([]);
 
   const fetchNews = async () => {
@@ -72,20 +72,10 @@ const [news, setNews] = useState<Array<{ title: string; subtitle: string; imagem
     const [favoriteStates2, setFavoriteStates2] = useState<boolean[]>(Array(news.length).fill(false));
       const [expandedCardIndex, setExpandedCardIndex] = useState<number | null>(0);
         const contentRef = useRef<HTMLIonContentElement | null>(null);
-          const handleFavoriteClick = (index: number) => {
-          const newFavoriteStates = [...favoriteStates];
-
-          newFavoriteStates[index] = !newFavoriteStates[index];
-          setFavoriteStates(newFavoriteStates);
-          };
+         
           const [homeIconClicked, setHomeIconClicked] = useState(false);
           const [homeIconClicked2, setHomeIconClicked2] = useState(false);
-          const handleFavoriteClick2 = (index: number) => {
-          const newFavoriteStates = [...favoriteStates2];
-
-          newFavoriteStates[index] = !newFavoriteStates[index];
-          setFavoriteStates2(newFavoriteStates);
-          };
+        
           const homeIconColor = homeIconClicked ? 'rgb(171, 144, 55)' : 'rgb(0, 0, 0)';
           const homeIconColor2 = homeIconClicked2 ? 'rgb(171, 144, 55)' : 'rgb(0, 0, 0)';
           const handleCardClick = (index: number) => {
@@ -183,6 +173,185 @@ const [news, setNews] = useState<Array<{ title: string; subtitle: string; imagem
           
             return () => unsubscribe();
           }, [auth]);
+
+          
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+const handleFavoriteClick = async (index: number) => {
+
+
+  const newFavoriteStates = [...favoriteStates];
+  newFavoriteStates[index] = !newFavoriteStates[index];
+  setFavoriteStates(newFavoriteStates);
+
+  const auth = getAuth();
+  const user = auth.currentUser;
+
+
+
+  if (user) {
+    const userEmail = user.email; // Obter o email do usuário
+
+    const db = getFirestore(app);
+
+    try {
+      // Consultar a coleção "Utilizadores" para encontrar o documento com o email do usuário
+      const userQuerySnapshot = await getDocs(query(collection(db, "Utilizadores"), where("email", "==", userEmail)));
+
+      // Verificar se há algum documento retornado pela consulta
+      if (!userQuerySnapshot.empty) {
+        // Obter o primeiro documento (assumindo que há apenas um documento para cada usuário)
+        const userDoc = userQuerySnapshot.docs[0];
+
+     
+
+        const noticiasLikes = userDoc.data().likesNoticias || [];
+
+        
+
+        const updatednoticiasLikes = newFavoriteStates[index]
+          ? [...noticiasLikes, news[index].id]
+          : noticiasLikes.filter((id: string) => id !== news[index].id);
+
+      
+
+        // Atualizar o documento do usuário com as notícias guardadas atualizadas
+        await setDoc(userDoc.ref, { likesNoticias: updatednoticiasLikes }, { merge: true });
+
+       
+      } else {
+        console.log("Nenhum documento encontrado para o email do usuário:", userEmail);
+      }
+    } catch (error) {
+      console.error("Erro ao consultar o Firestore:", error);
+    }
+  }
+
+  
+};
+
+const handleFavoriteClick2 = async (index: number) => {
+ 
+
+  const newFavoriteStates = [...favoriteStates2];
+  newFavoriteStates[index] = !newFavoriteStates[index];
+  setFavoriteStates2(newFavoriteStates);
+
+  const auth = getAuth();
+  const user = auth.currentUser;
+
+  
+
+  if (user) {
+    const userEmail = user.email; // Obter o email do usuário
+
+    const db = getFirestore(app);
+
+    try {
+      // Consultar a coleção "Utilizadores" para encontrar o documento com o email do usuário
+      const userQuerySnapshot = await getDocs(query(collection(db, "Utilizadores"), where("email", "==", userEmail)));
+
+      // Verificar se há algum documento retornado pela consulta
+      if (!userQuerySnapshot.empty) {
+        // Obter o primeiro documento (assumindo que há apenas um documento para cada usuário)
+        const userDoc = userQuerySnapshot.docs[0];
+
+     
+
+        const noticiasGuardadas = userDoc.data().noticiasGuardadas || [];
+
+        
+
+        const updatedNoticiasGuardadas = newFavoriteStates[index]
+          ? [...noticiasGuardadas, news[index].id]
+          : noticiasGuardadas.filter((id: string) => id !== news[index].id);
+
+      
+
+        // Atualizar o documento do usuário com as notícias guardadas atualizadas
+        await setDoc(userDoc.ref, { noticiasGuardadas: updatedNoticiasGuardadas }, { merge: true });
+
+       
+      } else {
+        console.log("Nenhum documento encontrado para o email do usuário:", userEmail);
+      }
+    } catch (error) {
+      console.error("Erro ao consultar o Firestore:", error);
+    }
+  }
+
+  
+};
+//Verficar quais noticias estao com like
+useEffect(() => {
+  const isNewsLiked = async (userEmail: string, newsId: string) => {
+    if (!userEmail) return false; // Verifica se o email é nulo e retorna false
+
+    const db = getFirestore(app);
+    const usersCollectionRef = collection(db, "Utilizadores");
+    const querySnapshot = await getDocs(query(usersCollectionRef, where("email", "==", userEmail)));
+
+    if (!querySnapshot.empty) {
+      const userData = querySnapshot.docs[0].data();
+      const noticiasLike = userData.likesNoticias || [];
+      return noticiasLike.includes(newsId);
+    }
+    return false;
+  };
+
+  const auth = getAuth();
+  const user = auth.currentUser;
+
+  if (user) {
+    const userEmail = user.email;
+
+    const updatedFavoriteStates = news.map(async (item) => {
+      const isSavedLikes = await isNewsLiked(userEmail || '', item.id); // Usa userEmail || '' para garantir que userEmail não seja nulo
+      return isSavedLikes;
+    });
+
+    Promise.all(updatedFavoriteStates).then((results) => {
+      setFavoriteStates(results);
+    });
+  }
+}, [news]);
+
+//Verficar quais noticias estao guardardas
+useEffect(() => {
+  const isNewsSaved = async (userEmail: string, newsId: string) => {
+    if (!userEmail) return false; // Verifica se o email é nulo e retorna false
+
+    const db = getFirestore(app);
+    const usersCollectionRef = collection(db, "Utilizadores");
+    const querySnapshot = await getDocs(query(usersCollectionRef, where("email", "==", userEmail)));
+
+    if (!querySnapshot.empty) {
+      const userData = querySnapshot.docs[0].data();
+      const noticiasGuardadas = userData.noticiasGuardadas || [];
+      return noticiasGuardadas.includes(newsId);
+    }
+    return false;
+  };
+
+  const auth = getAuth();
+  const user = auth.currentUser;
+
+  if (user) {
+    const userEmail = user.email;
+
+    const updatedFavoriteStates2 = news.map(async (item) => {
+      const isSaved = await isNewsSaved(userEmail || '', item.id); // Usa userEmail || '' para garantir que userEmail não seja nulo
+      return isSaved;
+    });
+
+    Promise.all(updatedFavoriteStates2).then((results) => {
+      setFavoriteStates2(results);
+    });
+  }
+}, [news]);
+
+
+
+
 
             return (
             <IonPage>
