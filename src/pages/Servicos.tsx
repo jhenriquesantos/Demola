@@ -36,7 +36,7 @@ const Servicos: React.FC = () => {
   const [weather, setWeather] = useState<any>(null);
   const [forecast, setForecast] = useState<any>(null);
 
-  console.log(activeSegment);
+  
 
   const parkingData = [
     { name: "Campo da Agonia", spaces: 150, occupied: 20 },

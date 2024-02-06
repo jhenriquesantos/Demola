@@ -51,10 +51,10 @@ const App: React.FC = () => {
           <Menu />
           <IonRouterOutlet id="main">
             <Route path="/" exact={true}>
-              <Redirect to="/Index" />
+              <Redirect to="/Login" />
             </Route>
             <Route path="/Chat" component={Chat} exact />
-
+            
             <Route path="/Promessas" component={Promessas} exact />
             <Route path="/Contas" component={Contas} exact />
             <Route path="/Calendario" component={Calendario} exact />

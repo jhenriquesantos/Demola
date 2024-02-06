@@ -6,7 +6,19 @@ Marker,
 Popup,
 useMapEvents,
 } from "react-leaflet";
-import { getFirestore, collection, addDoc } from 'firebase/firestore';
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDoc,addDoc,
+ 
+  query,
+  getDocs,
+  where,
+} from "firebase/firestore";
+import { getAuth, signOut, onAuthStateChanged } from "firebase/auth";
+import { useLocation, useHistory, } from "react-router-dom";
+
 import "./css/toolbar.css";
 import app from './firebaseConfig';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -182,6 +194,7 @@ const Reports2: React.FC = () => {
                 streetName: "",
                 freguesia: "",
               });
+              /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
               const handleMapClick = async (e: L.LeafletMouseEvent) => {
                 const latlng = e.latlng;
                 setLocalizacaoMarcada({ lat: latlng.lat, lng: latlng.lng });
@@ -213,7 +226,41 @@ const Reports2: React.FC = () => {
                     setImagem(files[0]);
                   }
                 };
-                
+
+                ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+                const [userName, setUserName] = useState<string | null>(null);
+                const [userEmail, setuserEmail] = useState<string | null>(null);
+                const [userNIF, setuserNIF] = useState<string | null>(null);
+                const auth = getAuth(); // Initialize Firebase auth
+
+                useEffect(() => {
+                  const firestore = getFirestore(app);
+
+                  const unsubscribe = onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                      const userEmail = user.email;
+                  
+
+                      // Use the email to query the Utilizadores table to get the user's name
+                      const usersCollectionRef = collection(firestore, "Utilizadores");
+                      const querySnapshot = await getDocs(query(usersCollectionRef, where("email", "==", userEmail)));
+
+                      if (!querySnapshot.empty) {
+                        // User with the given email was found in the Utilizadores table
+                        const userData = querySnapshot.docs[0].data();
+                        const userNameFromFirestore = userData?.nome || null; 
+                        const userEmailFromFirestore = userData?.email || null;
+                        const userNIFFromFirestore = userData?.nif || null;// Ensure nome exists in userData
+                        setUserName(userNameFromFirestore);
+                        setuserEmail(userEmailFromFirestore);
+                        setuserNIF(userNIFFromFirestore);
+                      }
+                    }
+                  });
+
+                  return () => unsubscribe();
+                }, [auth]);
+
                 const submitReport = async () => {
                   setNome("");
                   setEmail("");
@@ -293,16 +340,22 @@ const Reports2: React.FC = () => {
                   <IonContent className="ion-padding">
                     {activeSegment === "criar" && (
                     <motion.div>
-                      <div className="form-group">
+                    <div className="form-group">
                         <h5>Nome:</h5>
-                        <IonInput type="text" value={nome} onIonChange={(e) => setNome(e.detail.value!)} />
+                        <IonInput type="text" value={userName} readonly />
+                       
                       </div>
-
+  
                       <div className="form-group">
-                      <h5>Email:</h5>
-                      <IonInput  type="email" value={email} onIonChange={(e) => setEmail(e.detail.value!)} />
+                        <h5>Email:</h5>
+                        <IonInput type="text" value={userEmail} readonly />
+                       
                       </div>
-                      
+                      <div className="form-group">
+                        <h5>NIF:</h5>
+                        <IonInput type="text" value={userNIF} readonly />
+                       
+                      </div>
                       <div className="form-group">
                       <h5>Título:</h5>
                       <IonInput  type="text" value={titulo} onIonChange={(e) => setTitulo(e.detail.value!)} />
