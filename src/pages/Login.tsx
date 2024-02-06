@@ -97,7 +97,6 @@ const passReducer = (
 const Login: React.FC = (props) => {
   const [formIsValid, setFormIsValid] = useState(false);
 
-  const history = useHistory();
   const ctx = useContext(AuthContext);
 
   const handleButtonClick = () => {
