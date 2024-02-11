@@ -3,146 +3,271 @@ import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import "./css/calendario.css";
 import "./css/toolbar.css";
-import { getFirestore, collection, getDocs } from 'firebase/firestore';
+import { getFirestore, collection, query, where, getDocs, getDoc, updateDoc, doc, arrayUnion, arrayRemove } from 'firebase/firestore';
 import Zoom from "react-medium-image-zoom";
 import {
-IonPage,
-IonHeader,
-IonToolbar,IonCard,
-IonTitle,IonCardTitle,IonCardContent,
-IonContent,IonCardHeader,
-IonButton,IonCardSubtitle,
-IonButtons,
-IonMenuButton,
+  IonPage,
+  IonHeader,
+  IonToolbar,
+  IonCard,
+  IonTitle,
+  IonCardContent,
+  IonContent,
+  IonCardHeader, IonCardTitle,
+  IonButton,
+  IonCardSubtitle,
+  IonButtons,
+  IonMenuButton,
 } from "@ionic/react";
 
-import app from './firebaseConfig';
+import app from "./firebaseConfig";
+import { getAuth, signOut, onAuthStateChanged } from "firebase/auth";
+
 interface EventCardProps {
-title: string;
-date: Date;
-img: string;
-local: string;
-horario: string;
+  id: string;
+  title: string;
+  date: Date;
+  img: string;
+  local: string;
+  horario: string;
+  isSelected: boolean;
+  handleCheckboxChange: (eventId: string, newIsSelected: boolean) => void; // Modificado para aceitar dois argumentos
 }
 
-const EventCard: React.FC<EventCardProps> = ({ title, date, img, local, horario }) => (
-<IonCard>
-  <IonCardHeader>
-    <IonCardTitle >{title}</IonCardTitle>
-    <IonCardSubtitle style={{ marginLeft: '-0px' }}>
-      {date.toLocaleString("pt-PT", { day: "2-digit", month: "long", year: "numeric" })}
-    </IonCardSubtitle>
-  </IonCardHeader>
-  <IonCardContent>
-    <Zoom>
-      <img src={img} alt="Event" style={{ maxWidth: '100%', height: 'auto' }} />
-      <div style={{ marginTop: '10px' }}>
-        <strong>Local: </strong>{local}
-      </div>
-      <div style={{ marginTop: '10px' }}>
-        <strong>Horário: </strong>{horario}
-      </div>
-      <div style={{ marginTop: '10px' }}>
-      <strong>Quero participar:</strong> <input type="checkbox" style={{ width: '15px', height: '15px' }} />
-      </div>
-    </Zoom>
-  </IonCardContent>
-</IonCard>
-
-
+const EventCard: React.FC<EventCardProps> = ({
+  id,
+  title,
+  date,
+  img,
+  local,
+  horario,
+  isSelected,
+  handleCheckboxChange,
+}) => {
+  return (
+    <IonCard>
+      <IonCardHeader>
+        <IonCardTitle>{title}</IonCardTitle>
+        <IonCardSubtitle style={{ marginLeft: "-0px" }}>
+          {date.toLocaleString("pt-PT", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric",
+          })}
+        </IonCardSubtitle>
+      </IonCardHeader>
+      <IonCardContent>
+        <Zoom>
+          <img src={img} alt="Event" style={{ maxWidth: "100%", height: "auto" }} />
+          <div style={{ marginTop: "10px" }}>
+            <strong>Local: </strong>
+            {local}
+          </div>
+          <div style={{ marginTop: "10px" }}>
+            <strong>Horário: </strong>
+            {horario}
+          </div>
+          <div style={{ marginTop: "10px" }}>
+            <strong>Quero participar:</strong>{" "}
+            <input
+              type="checkbox"
+              style={{ width: "15px", height: "15px" }}
+              checked={isSelected}
+              onChange={() => handleCheckboxChange(id, !isSelected)} 
+            />
+          </div>
+        </Zoom>
+      </IonCardContent>
+    </IonCard>
   );
-  const Calendario: React.FC = () => {
+};
+
+const Calendario: React.FC = () => {
   const [date, setDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-    const [events, setEvents] = useState<Array<{ date: Date; title: string; img: string; local:string; horario:string }>
-      >([]);
+  const [events, setEvents] = useState<EventCardProps[]>([]);
+  const [selectedEvents, setSelectedEvents] = useState<string[]>([]);
+  
+  const auth = getAuth();
 
-      const fetchEventos = async () => {
-      try {
+  useEffect(() => {
+    fetchEventos();
+  }, []);
+
+  const fetchEventos = async () => {
+    try {
       const db = getFirestore(app);
-      const eventosCollection = collection(db, 'Eventos');
+      const eventosCollection = collection(db, "Eventos");
       const eventosSnapshot = await getDocs(eventosCollection);
+      const user = auth.currentUser;
 
-      const eventosData = eventosSnapshot.docs.map(doc => {
-      const dateArray = doc.data().Data.split(",");
-      const eventDate = new Date(Number(dateArray[0]), Number(dateArray[1]) - 1, Number(dateArray[2]));
+      if (user) {
+        const userEmail = user.email;
+        const userQuery = query(collection(db, "Utilizadores"), where("email", "==", userEmail));
+        const userQuerySnapshot = await getDocs(userQuery);
 
-      return {
-      date: eventDate,
-      title: doc.data().Nome || "",
-      img: doc.data().Imagem || "",
-      local: doc.data().Local || "",
-      horario: doc.data().Horario || "",
-      };
-      });
+        if (!userQuerySnapshot.empty) {
+          const userDoc = userQuerySnapshot.docs[0];
+          const userData = userDoc.data();
+          const eventosGuardados = userData.EventosGuardados || [];
 
-      console.log('Eventos do Firestore:', eventosData);
-      setEvents(eventosData);
-      } catch (error) {
-      console.error("Erro ao buscar eventos:", error);
+          const eventosData: EventCardProps[] = eventosSnapshot.docs.map((doc) => {
+            const dateArray = doc.data().Data.split(",");
+            const eventDate = new Date(
+              Number(dateArray[0]),
+              Number(dateArray[1]) - 1,
+              Number(dateArray[2])
+            );
+
+            const eventId = doc.id;
+            const isSelected = eventosGuardados.includes(eventId);
+
+            return {
+              id: eventId,
+              date: eventDate,
+              title: doc.data().Nome || "",
+              img: doc.data().Imagem || "",
+              local: doc.data().Local || "",
+              horario: doc.data().Horario || "",
+              isSelected: isSelected,
+              handleCheckboxChange: handleCheckboxChange
+            };
+          });
+
+          setSelectedEvents(eventosGuardados); // Defina os eventos selecionados no estado
+
+          setEvents(eventosData);
+        } else {
+          console.error("Usuário não encontrado");
+        }
+      } else {
+        console.error("Usuário não autenticado");
       }
-      };
+    } catch (error) {
+      console.error("Erro ao buscar eventos:", error);
+    }
+  };
 
-      useEffect(() => {
-      fetchEventos();
-      }, []);
+  const handleCheckboxChange = async (eventId: string, newIsSelected: boolean) => {
+    // Lógica para atualizar o estado selecionado
+    const updatedSelectedEvents = newIsSelected
+      ? [...selectedEvents, eventId]
+      : selectedEvents.filter((id) => id !== eventId);
 
-      const tileClassName = ({ date }: { date: Date }): string | null => {
-      const formattedDate = date.toDateString();
-      const eventForDay = events.find((event) => event.date.toDateString() === formattedDate);
+    setSelectedEvents(updatedSelectedEvents);
 
-      return eventForDay ? "event-marker" : "";
-      };
+    const auth = getAuth();
+    const user = auth.currentUser;
 
-      const onChange = (newDate: Date) => {
-      setDate(newDate);
-      };
+    if (user) {
+      const userEmail = user.email;
 
-      const onCalendarClick = (value: Date) => {
-      setSelectedDate(value);
-      };
+      try {
+        const firestore = getFirestore(app); // Obtenha a instância do Firestore
 
-      return (
-      <IonPage>
-        <IonHeader class="ion-no-border">
-          <IonToolbar>
-            <IonButtons slot="start">
-              <IonMenuButton color="dark" />
-            </IonButtons>
-          </IonToolbar>
-        </IonHeader>
+        const userQuery = query(collection(firestore, 'Utilizadores'), where('email', '==', userEmail));
+        const userQuerySnapshot = await getDocs(userQuery);
 
-        <IonContent fullscreen className="ion-padding">
-          <IonHeader class="ion-no-border">
-            <IonToolbar>
-              <IonTitle style={{ marginBottom: '20px' }} size="large">Eventos Locais</IonTitle>
-            </IonToolbar>
-          </IonHeader>
+        // Verifique se há um documento correspondente ao usuário
+        if (!userQuerySnapshot.empty) {
+          // Se houver múltiplos documentos, você pode iterar sobre eles, mas vamos supor que haja apenas um
+          const userDoc = userQuerySnapshot.docs[0];
+          const userId = userDoc.id; // Obtenha o ID do documento do usuário
 
-          <div>
-            <Calendar className="custom-calendar" value={date} tileClassName={tileClassName}
-              onClickDay={onCalendarClick} />
+          // Obtenha uma referência para o documento do usuário
+          const userDocRef = doc(firestore, 'Utilizadores', userId);
 
-            {selectedDate && (
+          // Obtenha os dados atuais do usuário
+          const userDocSnapshot = await getDoc(userDocRef);
+          const userData = userDocSnapshot.data();
+
+          // Verifique se o usuário existe
+          if (userDocSnapshot.exists()) {
+            let updatedUserData;
+            if (newIsSelected) {
+              updatedUserData = {
+                EventosGuardados: arrayUnion(eventId),
+              };
+            } else {
+              updatedUserData = {
+                EventosGuardados: arrayRemove(eventId),
+              };
+            }
+
+            // Atualize os dados do usuário na tabela Utilizadores
+            await updateDoc(userDocRef, updatedUserData);
+
+            console.log(`Evento com ID ${eventId} atualizado nos EventosGuardados do usuário com e-mail ${userEmail}`);
+          } else {
+            console.error('Usuário não encontrado');
+          }
+        } else {
+          console.error('Usuário não encontrado');
+        }
+      } catch (error) {
+        console.error('Erro ao adicionar evento aos EventosGuardados do usuário:', error);
+      }
+    } else {
+      console.error('Usuário não autenticado');
+    }
+  };
+
+  const tileClassName = ({ date }: { date: Date }): string | null => {
+    const formattedDate = date.toDateString();
+    const eventForDay = events.find(
+      (event) => event.date.toDateString() === formattedDate
+    );
+
+    return eventForDay ? "event-marker" : "";
+  };
+
+  const onChange = (newDate: Date) => {
+    setDate(newDate);
+  };
+
+  const onCalendarClick = (value: Date) => {
+    setSelectedDate(value);
+  };
+
+  return (
+    <IonPage >
+    <IonHeader class="ion-no-border">
+     <IonToolbar>
+       <IonButtons  slot="start">
+         <IonMenuButton color="dark" />
+       </IonButtons>
+
+     </IonToolbar>
+   </IonHeader>
+
+   <IonContent fullscreen className="ion-padding">
+   <IonHeader class="ion-no-border" >
+       <IonToolbar>
+       <IonTitle style={{marginLeft:'-17px', marginBottom:'25px' }} size="large"><strong>Eventos locais</strong></IonTitle>
+       </IonToolbar>
+   </IonHeader> 
+        <div>
+          <Calendar className="custom-calendar" value={date} tileClassName={tileClassName}
+            onClickDay={onCalendarClick} />
+
+          {selectedDate && (
             <div className="main">
-              {/* Substituí a seção pelo componente EventCard */}
               {events
-              .filter(
-              (event) =>
-              event.date.toDateString() === selectedDate.toDateString()
-              )
-              .map((event, index) => (
-              <EventCard key={index} title={event.title} date={event.date} img={event.img} local={event.local}
-                horario={event.horario} />
-              ))}
+                .filter(
+                  (event) =>
+                    event.date.toDateString() === selectedDate.toDateString()
+                )
+                .map((event, index) => (
+                  <EventCard key={index} id={event.id} title={event.title} date={event.date} img={event.img}
+                    local={event.local} horario={event.horario} isSelected={selectedEvents.includes(event.id)}
+                    handleCheckboxChange={handleCheckboxChange} />
+                ))}
             </div>
-            )}
+          )}
+        </div>
+      </IonContent>
+    </IonPage>
+  );
+};
 
-
-          </div>
-        </IonContent>
-      </IonPage>
-      );
-      };
-
-      export default Calendario;
+export default Calendario;

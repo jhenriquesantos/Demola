@@ -55,6 +55,7 @@ const App: React.FC = () => {
             <Route path="/" exact={true}>
               <Redirect to="/Login" />
             </Route>
+            
             <Route path="/Chat" component={Chat} exact />
             <Route path="/UserProfile" component={UserProfile} exact />
             <Route path="/Promessas" component={Promessas} exact />
