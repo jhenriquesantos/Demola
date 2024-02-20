@@ -8,7 +8,7 @@ import "./css/toolbar.css";
 import { BrowserRouter as Router, Route, Link } from 'react-router-dom';
 import { query, orderBy, limit } from 'firebase/firestore';
 import { QuerySnapshot, DocumentData } from 'firebase/firestore';
-import { heart,heartOutline,share,shareOutline,bookmark,bookmarkOutline,chevronDown,chevronUp,person,home,search } from
+import { heart,heartOutline,share,shareOutline,bookmark,bookmarkOutline,chevronDown,chevronUp,person,home,search,trash } from
 'ionicons/icons';
 import app from './firebaseConfig';
 import {
@@ -72,7 +72,7 @@ const [news, setNews] = useState<Array<{ id:string,title: string; subtitle: stri
     const [favoriteStates2, setFavoriteStates2] = useState<boolean[]>(Array(news.length).fill(false));
       const [expandedCardIndex, setExpandedCardIndex] = useState<number | null>(0);
         const contentRef = useRef<HTMLIonContentElement | null>(null);
-         
+        const [pageLoaded, setPageLoaded] = useState<boolean>(false);
           const [homeIconClicked, setHomeIconClicked] = useState(false);
           const [homeIconClicked2, setHomeIconClicked2] = useState(false);
         
@@ -317,37 +317,46 @@ useEffect(() => {
 
 //Verficar quais noticias estao guardardas
 useEffect(() => {
-  const isNewsSaved = async (userEmail: string, newsId: string) => {
-    if (!userEmail) return false; // Verifica se o email é nulo e retorna false
+  // Esta função será executada sempre que a página for carregada
+  const loadPage = async () => {
+    const isNewsSaved = async (userEmail: string, newsId: string) => {
+      if (!userEmail) return false;
 
-    const db = getFirestore(app);
-    const usersCollectionRef = collection(db, "Utilizadores");
-    const querySnapshot = await getDocs(query(usersCollectionRef, where("email", "==", userEmail)));
+      const db = getFirestore(app);
+      const usersCollectionRef = collection(db, "Utilizadores");
+      const querySnapshot = await getDocs(query(usersCollectionRef, where("email", "==", userEmail)));
 
-    if (!querySnapshot.empty) {
-      const userData = querySnapshot.docs[0].data();
-      const noticiasGuardadas = userData.noticiasGuardadas || [];
-      return noticiasGuardadas.includes(newsId);
+      if (!querySnapshot.empty) {
+        const userData = querySnapshot.docs[0].data();
+        const noticiasGuardadas = userData.noticiasGuardadas || [];
+        return noticiasGuardadas.includes(newsId);
+      }
+      return false;
+    };
+
+    const auth = getAuth();
+    const user = auth.currentUser;
+
+    if (user) {
+      const userEmail = user.email;
+
+      const updatedFavoriteStates2 = news.map(async (item) => {
+        const isSaved = await isNewsSaved(userEmail || '', item.id);
+        return isSaved;
+      });
+
+      Promise.all(updatedFavoriteStates2).then((results) => {
+        setFavoriteStates2(results);
+      });
     }
-    return false;
   };
 
-  const auth = getAuth();
-  const user = auth.currentUser;
-
-  if (user) {
-    const userEmail = user.email;
-
-    const updatedFavoriteStates2 = news.map(async (item) => {
-      const isSaved = await isNewsSaved(userEmail || '', item.id); // Usa userEmail || '' para garantir que userEmail não seja nulo
-      return isSaved;
-    });
-
-    Promise.all(updatedFavoriteStates2).then((results) => {
-      setFavoriteStates2(results);
-    });
+  // Execute a função ao carregar a página apenas se a página ainda não tiver sido carregada
+  if (!pageLoaded || history.action === 'POP') {
+    loadPage();
+    setPageLoaded(true); // Defina pageLoaded como true após carregar a página pela primeira vez
   }
-}, [news]);
+}, [news, pageLoaded]); 
 
 
 

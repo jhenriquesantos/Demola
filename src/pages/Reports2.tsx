@@ -139,31 +139,35 @@ const Reports2: React.FC = () => {
       };
       const [streetName, setStreetName] = useState<string | null>(null);
       const [freguesia, setFreguesia] = useState<string | null>(null);
+      const [codigoPostal, setcodigoPostal] = useState<string | null>(null);
       const handleSearchTextChange = (e: CustomEvent) => {
       setSearchText(e.detail.value || "");
       };
       const getStreetDetails = async (latitude: number, longitude: number) => {
         try {
-          const response = await axios.get(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
-          if (response.data && response.data.address) {
-            const streetDetails = {
-              streetName: response.data.address.road || 'Nome da rua não disponível',
-              freguesia: response.data.address.suburb || 'Freguesia não disponível',
+            const response = await axios.get(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&addressdetails=1`);
+            if (response.data && response.data.address) {
+                const streetDetails = {
+                    streetName: response.data.address.road || 'Nome da rua não disponível',
+                    freguesia: response.data.address.suburb || 'Freguesia não disponível',
+                    codigoPostal: response.data.address.postcode || 'Código postal não disponível',
+                };
+                return streetDetails;
+            }
+            return {
+                streetName: 'Nome da rua não disponível',
+                freguesia: 'Freguesia não disponível',
+                codigoPostal: 'Código postal não disponível',
             };
-            return streetDetails;
-          }
-          return {
-            streetName: 'Nome da rua não disponível',
-            freguesia: 'Freguesia não disponível',
-          };
         } catch (error) {
-          console.error('Erro ao obter detalhes da rua:', error);
-          return {
-            streetName: 'Nome da rua não disponível',
-            freguesia: 'Freguesia não disponível',
-          };
+            console.error('Erro ao obter detalhes da rua:', error);
+            return {
+                streetName: 'Nome da rua não disponível',
+                freguesia: 'Freguesia não disponível',
+                codigoPostal: 'Código postal não disponível',
+            };
         }
-      };
+    };
       const filteredRelatorios = relatorios.filter(
       (relatorio) =>
       relatorio.titulo.toLowerCase().includes(searchText.toLowerCase()) ||
@@ -190,10 +194,41 @@ const Reports2: React.FC = () => {
               }, [localizacao]);
 
            
-              const [details, setDetails] = useState<{ streetName: string; freguesia: string }>({
+              const [details, setDetails] = useState<{ streetName: string; freguesia: string; codigoPostal:string }>({
                 streetName: "",
                 freguesia: "",
+                codigoPostal:"",
               });
+
+              //////////////////////FreguesiaS
+
+             
+                const [freguesias, setFreguesias] = useState<string[]>([]); // Estado para armazenar as freguesias
+                const [freguesiaSelecionada, setFreguesiaSelecionada] = useState<string>(""); // Estado para armazenar a freguesia selecionada
+              
+                useEffect(() => {
+                  const fetchFreguesias = async () => {
+                    const firestore = getFirestore(app);
+                    const freguesiasCollectionRef = collection(firestore, "Freguesias"); // Supondo que "Freguesias" é o nome da coleção no Firestore
+              
+                    try {
+                      const querySnapshot = await getDocs(freguesiasCollectionRef);
+                      const freguesiasData = querySnapshot.docs.map(doc => doc.data().nome); // Supondo que o nome da freguesia está armazenado em um campo "nome"
+                      setFreguesias(freguesiasData);
+                    } catch (error) {
+                      console.error('Erro ao obter freguesias:', error);
+                    }
+                  };
+              
+                  fetchFreguesias();
+                }, []);
+              
+                const handleFreguesiaChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+                  setFreguesiaSelecionada(event.target.value);
+                };
+              
+
+
               /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
               const handleMapClick = async (e: L.LeafletMouseEvent) => {
                 const latlng = e.latlng;
@@ -203,7 +238,8 @@ const Reports2: React.FC = () => {
                 const details = await getStreetDetails(latlng.lat, latlng.lng);
                 setDetails(details);  // Armazena os detalhes no estado
                 setStreetName(details.streetName);
-                setFreguesia(details.freguesia);
+                //setFreguesia(details.freguesia);
+                setcodigoPostal(details.codigoPostal);
               };
               
                 
@@ -271,6 +307,7 @@ const Reports2: React.FC = () => {
                   setStreetName("");
                   setFreguesia("");
                   setTitulo("");
+                  setcodigoPostal("");
                 
                   if (imagem) {
                     const storage = getStorage(app);
@@ -280,21 +317,23 @@ const Reports2: React.FC = () => {
                 
                     try {
                       const docRef = await addDoc(collection(db, 'Ocorrencias'), {
-                        nome,
-                        email,
-                        descricaoProblema,
-                        imagem: imageUrl,
-                        localizacao: details,
-                        rua: streetName,
-                        freguesia: freguesia,
-                        data: dataAtual,
+                        Nome: userName,
+                        Email: userEmail,
+                        Nif: userNIF,
+                        Titulo: titulo,
+                        Problema: descricaoProblema,
+                        Imagem: imageUrl,
+                        Localizacao: { ...details, freguesia: freguesiaSelecionada },
+                        Data: dataAtual,
+                       
+                      
                       });
                 
                       console.log('Relatório gravado com sucesso:', docRef.id);
                       setShowAlert(true); // Mova esta chamada para dentro do bloco try para evitar chamadas duplicadas
                 
                       // Limpar detalhes após o relatório ser enviado com sucesso
-                      setDetails({ streetName: "", freguesia: "" });
+                      setDetails({ streetName: "", freguesia: "" , codigoPostal:""});
                     } catch (error) {
                       console.error('Erro ao gravar relatório:', error);
                       setShowAlertErroEliminar(true); // Mostrar alerta de erro em caso de falha
@@ -409,11 +448,26 @@ const Reports2: React.FC = () => {
                   <div>
                     <h4>Localização Marcada</h4>
                     <p>Latitude: {localizacaoMarcada.lat.toFixed(6)} Longitude: {localizacaoMarcada.lng.toFixed(6)} </p>
+                    <p>Código Postal: {codigoPostal || 'Ainda não escolheu o código postal'}</p>
                     <p>Rua: {streetName || 'Ainda não escolheu a rua'}</p>
-                    <p>Freguesia: {freguesia || 'Ainda não escolheu a rua'}</p>
+                    <label htmlFor="freguesiaSelect">Selecione a freguesia:</label>
+                    <select 
+                      id="freguesiaSelect" 
+                      value={freguesiaSelecionada} 
+                      onChange={handleFreguesiaChange}
+                      style={{ color: 'black', fontSize: '16px', backgroundColor: 'white', marginTop:'10px' }} // Definindo a cor de fundo como branco
+                    >
+                      <option value="">Selecione...</option>
+                      {freguesias
+                        .sort((a, b) => a.localeCompare(b)) // Ordenando as freguesias em ordem alfabética
+                        .map((freguesia, index) => (
+                          <option key={index} value={freguesia}>{freguesia}</option>
+                        ))
+                      }
+                    </select>
+                                </div>
+                    )}
                   </div>
-      )}
-    </div>
 
                       <IonButton expand="full" onClick={submitReport} className="custom-button">
                         Enviar Relatório

@@ -25,7 +25,7 @@ import "firebase/auth";
 import {
   IonButtons,
   IonCard,
-  IonCol,
+  IonCol,IonAlert,
   IonGrid,
   IonRow,
   IonContent,
@@ -96,9 +96,11 @@ const passReducer = (
 
 const Login: React.FC = (props) => {
   const [formIsValid, setFormIsValid] = useState(false);
-
+  const [showAlert, setShowAlert] = useState(false); // State para mostrar ou ocultar o alerta
+  const [showAlertLoginBemsucedido, setshowAlertLoginBemsucedido] = useState(false); // State para mostrar ou ocultar o alerta
+  const [alertMessage, setAlertMessage] = useState(""); // Mensagem a ser exibida no alerta
   const ctx = useContext(AuthContext);
-
+  
   const handleButtonClick = () => {
     history.push("/Register");
   };
@@ -164,15 +166,22 @@ const Login: React.FC = (props) => {
       if (response.user) {
         console.log("Login successful. Logging in...");
         ctx.onLogin(emailState.value, passState.value);
-        // Redirect to Index page or perform any other navigation logic
-        history.push("/index");
+        setshowAlertLoginBemsucedido(true);
+        
+        // Redirecionar para a página de índice após 1 segundo
+        setTimeout(() => {
+          setshowAlertLoginBemsucedido(false);
+          history.push("/index");
+        }, 1500);
       } else {
         console.error("Login failed");
+        setShowAlert(true);
       }
     } catch (error) {
       // Check the type of error
       if (error instanceof Error) {
         console.error("Error during login:", error.message);
+        setShowAlert(true);
       } else {
         console.error("Unknown error during login");
       }
@@ -232,6 +241,21 @@ const Login: React.FC = (props) => {
             </IonRow>
           </IonGrid>
         </div>
+        <IonAlert
+        isOpen={showAlert}
+        onDidDismiss={() => setShowAlert(false)}
+        header="Aviso"
+        message="Email ou palavra-passe incorreta"
+      
+        buttons={['OK']}
+      />
+      <IonAlert
+        isOpen={showAlertLoginBemsucedido}
+        onDidDismiss={() => setshowAlertLoginBemsucedido(false)}
+        header="Aviso"
+        message="Login bem sucedido"
+              
+      />
       </IonContent>
     </IonPage>
   );

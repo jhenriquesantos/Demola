@@ -112,7 +112,7 @@ const Calendario: React.FC = () => {
           const eventosGuardados = userData.EventosGuardados || [];
 
           const eventosData: EventCardProps[] = eventosSnapshot.docs.map((doc) => {
-            const dateArray = doc.data().Data.split(",");
+            const dateArray = doc.data().Data.split("/");
             const eventDate = new Date(
               Number(dateArray[0]),
               Number(dateArray[1]) - 1,
@@ -149,68 +149,85 @@ const Calendario: React.FC = () => {
   };
 
   const handleCheckboxChange = async (eventId: string, newIsSelected: boolean) => {
-    // Lógica para atualizar o estado selecionado
-    const updatedSelectedEvents = newIsSelected
-      ? [...selectedEvents, eventId]
-      : selectedEvents.filter((id) => id !== eventId);
-
-    setSelectedEvents(updatedSelectedEvents);
-
-    const auth = getAuth();
-    const user = auth.currentUser;
-
-    if (user) {
+    try {
+      const auth = getAuth();
+      const user = auth.currentUser;
+  
+      if (!user) {
+        console.error('Usuário não autenticado');
+        return;
+      }
+  
       const userEmail = user.email;
-
-      try {
-        const firestore = getFirestore(app); // Obtenha a instância do Firestore
-
-        const userQuery = query(collection(firestore, 'Utilizadores'), where('email', '==', userEmail));
-        const userQuerySnapshot = await getDocs(userQuery);
-
-        // Verifique se há um documento correspondente ao usuário
-        if (!userQuerySnapshot.empty) {
-          // Se houver múltiplos documentos, você pode iterar sobre eles, mas vamos supor que haja apenas um
-          const userDoc = userQuerySnapshot.docs[0];
-          const userId = userDoc.id; // Obtenha o ID do documento do usuário
-
-          // Obtenha uma referência para o documento do usuário
-          const userDocRef = doc(firestore, 'Utilizadores', userId);
-
-          // Obtenha os dados atuais do usuário
-          const userDocSnapshot = await getDoc(userDocRef);
-          const userData = userDocSnapshot.data();
-
-          // Verifique se o usuário existe
-          if (userDocSnapshot.exists()) {
-            let updatedUserData;
-            if (newIsSelected) {
-              updatedUserData = {
-                EventosGuardados: arrayUnion(eventId),
-              };
-            } else {
-              updatedUserData = {
-                EventosGuardados: arrayRemove(eventId),
-              };
-            }
-
-            // Atualize os dados do usuário na tabela Utilizadores
-            await updateDoc(userDocRef, updatedUserData);
-
-            console.log(`Evento com ID ${eventId} atualizado nos EventosGuardados do usuário com e-mail ${userEmail}`);
+      const firestore = getFirestore(app);
+  
+      // Atualize o estado selecionado
+      const updatedSelectedEvents = newIsSelected
+        ? [...selectedEvents, eventId]
+        : selectedEvents.filter((id) => id !== eventId);
+  
+      setSelectedEvents(updatedSelectedEvents);
+  
+      // Obtenha uma referência para o documento do usuário
+      const userQuerySnapshot = await getDocs(query(collection(firestore, 'Utilizadores'), where('email', '==', userEmail)));
+  
+      // Verifique se há um documento correspondente ao usuário
+      if (!userQuerySnapshot.empty) {
+        // Suponha que haja apenas um documento correspondente ao usuário
+        const userDoc = userQuerySnapshot.docs[0];
+        const userId = userDoc.id;
+        const userDocRef = doc(firestore, 'Utilizadores', userId);
+  
+        // Verifique se o usuário existe
+        if (userDoc.exists()) {
+          let updatedUserData;
+          if (newIsSelected) {
+            updatedUserData = {
+              EventosGuardados: arrayUnion(eventId),
+            };
           } else {
-            console.error('Usuário não encontrado');
+            updatedUserData = {
+              EventosGuardados: arrayRemove(eventId),
+            };
+          }
+  
+          // Atualize os dados do usuário na tabela Utilizadores
+          await updateDoc(userDocRef, updatedUserData);
+  
+          console.log(`Evento com ID ${eventId} atualizado nos EventosGuardados do usuário com e-mail ${userEmail}`);
+  
+          // Obter a referência do documento do evento
+          const eventDocRef = doc(firestore, 'Eventos', eventId);
+          const eventDocSnapshot = await getDoc(eventDocRef);
+  
+          if (eventDocSnapshot.exists()) {
+            const eventData = eventDocSnapshot.data();
+            let currentParticipants = eventData?.participantes || 0;
+  
+            // Atualize o número de participantes do evento na tabela de Eventos
+            if (newIsSelected) {
+              currentParticipants++;
+            } else {
+              currentParticipants--;
+            }
+  
+            await updateDoc(eventDocRef, { participantes: currentParticipants });
+            
+            console.log(`Número de participantes do evento com ID ${eventId} atualizado com sucesso.`);
+          } else {
+            console.error(`Evento com ID ${eventId} não encontrado.`);
           }
         } else {
           console.error('Usuário não encontrado');
         }
-      } catch (error) {
-        console.error('Erro ao adicionar evento aos EventosGuardados do usuário:', error);
+      } else {
+        console.error('Usuário não encontrado');
       }
-    } else {
-      console.error('Usuário não autenticado');
+    } catch (error) {
+      console.error('Erro ao adicionar evento aos EventosGuardados do usuário:', error);
     }
   };
+  
 
   const tileClassName = ({ date }: { date: Date }): string | null => {
     const formattedDate = date.toDateString();
