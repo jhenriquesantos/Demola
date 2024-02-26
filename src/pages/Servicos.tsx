@@ -82,6 +82,7 @@ const Servicos: React.FC = () => {
       "overcast clouds": "Nublado",
       "broken clouds": "Nublado",
       "scattered clouds": "Nuvens dispersas",
+      "few clouds": "Poucas nuvens",
     };
     return translationMap[description] || description;
   };
