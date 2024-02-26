@@ -147,8 +147,7 @@ useEffect(() => {
 }, [freguesiasSelecionadas, tiposOcorrenciasSelecionados]);
 
   const db = getFirestore(app);
-  const [relatorioSelecionado, setRelatorioSelecionado] =
-  useState<Relatorio | null>(null);
+  const [relatorioSelecionado, setRelatorioSelecionado] =  useState<Relatorio | null>(null);
     const [showAlertErroEliminar, setShowAlertErroEliminar] = useState(false);
     const [searchText, setSearchText] = useState<string>("");
       const dataAtual = new Date().toISOString();
@@ -775,18 +774,18 @@ useEffect(() => {
                                                     
                                                     <div className="form-group">
                                                       <h5>Nome:</h5>
-                                                      <IonInput type="text" value={userName} readonly />
+                                                      <IonInput  style={{ border: '1px solid #ccc', borderRadius: '5px', padding: '8px' }}  type="text" value={userName} readonly />
 
                                                     </div>
 
                                                     <div className="form-group">
                                                       <h5>Email:</h5>
-                                                      <IonInput type="text" value={userEmail} readonly />
+                                                      <IonInput  style={{ border: '1px solid #ccc', borderRadius: '5px', padding: '8px' }}  type="text" value={userEmail} readonly />
 
                                                     </div>
                                                     <div className="form-group">
                                                       <h5>NIF:</h5>
-                                                      <IonInput type="text" value={userNIF} readonly />
+                                                      <IonInput  style={{ border: '1px solid #ccc', borderRadius: '5px', padding: '8px' }}  type="text" value={userNIF} readonly />
                                                       <div className="form-group">
                                                         <h5 style={{ display: 'flex', alignItems: 'center' }}>
                                                           Selecione o tipo de ocorrência:
@@ -865,26 +864,37 @@ useEffect(() => {
 
 
                                                         <select
-                                                          style={{ color: 'black', fontSize: '16px', backgroundColor: 'white', marginTop:'10px' }}
-                                                          value={tiposOcurrenciasSelecionada}
-                                                          onChange={handletiposOcurrenciasChange}>
-                                                          <option value="">Selecione o tipo de ocorrência</option>
-                                                          {tiposOcurrencias && tiposOcurrencias.map((tipo: string,
-                                                          index:
-                                                          number) => (
-                                                          <option key={index} value={tipo}>{tipo}</option>
-                                                          ))}
-                                                        </select>
+                                                  style={{
+                                                    color: 'black',
+                                                    fontSize: '16px',
+                                                    backgroundColor: 'white',
+                                                    marginTop: '10px',
+                                                    borderColor: '#ccc',
+                                                    borderWidth: '1px', // Definindo a largura da borda
+                                                    borderStyle: 'solid', // Definindo o estilo da borda como sólido
+                                                    borderRadius: '4px', // Definindo a curvatura dos cantos
+                                                    padding: '8px', // Adicionando preenchimento interno para melhorar a aparência
+                                                    width: '100%' // Definindo a largura do select
+                                                  }}
+                                                  value={tiposOcurrenciasSelecionada}
+                                                  onChange={handletiposOcurrenciasChange}
+                                                >
+                                                  <option value="">Selecione o tipo de ocorrência</option>
+                                                  {tiposOcurrencias && tiposOcurrencias.map((tipo: string, index: number) => (
+                                                    <option key={index} value={tipo}>{tipo}</option>
+                                                  ))}
+                                                </select>
                                                       </div>
                                                     </div>
                                                     <div className="form-group">
-                                                      <h5>Título:</h5>
-                                                      <IonInput type="text" value={titulo} onIonChange={(e)=>
-                                                        setTitulo(e.detail.value!)} />
-                                                    </div>
+                                                    <h5>Título:</h5>
+                                                    <IonInput placeholder="Insira o título" type="text" value={titulo} onIonChange={(e) => setTitulo(e.detail.value!)} 
+                                                              style={{ border: '1px solid #ccc', borderRadius: '5px', padding: '8px' }} />
+                                                  </div>
+
                                                     <div className="form-group">
                                                       <h5>Descrição do problema:</h5>
-                                                      <IonTextarea value={descricaoProblema} onIonChange={(e)=>
+                                                      <IonTextarea placeholder="Insira uma descrição" style={{ border: '1px solid #ccc', borderRadius: '5px', padding: '8px' }} value={descricaoProblema} onIonChange={(e)=>
                                                         setDescricaoProblema(e.detail.value!)} rows={4} />
                                                     </div>
 
@@ -963,7 +973,7 @@ useEffect(() => {
                                                   <motion.div>
                                                     <IonSearchbar style={{marginBottom:'21px' }} value={searchText} onIonInput={handleSearchTextChange}
                                                       placeholder="Procurar ocorrência" />
-                                                <label htmlFor="freguesia" style={{marginLeft:'17px'}}>Filtrar por freguesia ou tema</label>
+                                                <label htmlFor="freguesia" style={{marginLeft:'17px'}}>Filtrar por freguesia ou problema</label>
                                                 <IonList>
                                                   <IonItem>
                                                       <IonSelect aria-label="Freguesias" placeholder="Selecione as freguesias" multiple={true} value={freguesiasSelecionadas} onIonChange={handleFreguesiasChange}>
@@ -1007,7 +1017,9 @@ useEffect(() => {
                                                             relatorioSelecionado.localizacao.codigoPostal + ", " +
                                                             relatorioSelecionado.localizacao.freguesia}
                                                           </p>
-                                                          <button onClick={handleOpenMaps}>Abrir no Google Maps</button>
+                                                          <button onClick={handleOpenMaps} style={{ background: "none", border: "none", cursor: "pointer", color: "inherit", textDecoration: "underline" }}>Abrir no Google Maps</button>
+
+
                                                           <p style={{ marginTop: "5px" }}>
                                                             <strong>Estado: </strong> {relatorioSelecionado.estado}
                                                           </p>
@@ -1037,11 +1049,12 @@ useEffect(() => {
                                                         handleClickRelatorio(relatorio)}>
                                                         <IonLabel>
                                                           <h2>{relatorio.titulo}</h2>
-                                                          <p>{relatorio.problema}</p>
+                                                          <p style={{ marginTop: "10px" }}><strong>Tipo: </strong>{relatorio.problema}</p>
+                                                          <p><strong>Freguesia: </strong>{relatorio.localizacao.freguesia}</p>
                                                           <p>
-                                                            <IonIcon style={{ marginTop: "18px" }} icon={thumbsUp} />{""}
-                                                            {relatorio.likes}{" "}
-                                                            <IonIcon style={{ marginTop: "18px", marginLeft: "8px" }}
+                                                          <IonIcon style={{ marginTop: "18px" }} icon={thumbsUp} />
+                                                          <span style={{ marginLeft: "5px" }}>{relatorio.likes}</span>
+                                                            <IonIcon style={{ marginTop: "18px", marginLeft: "15px" }}
                                                               icon={thumbsDown} />{" "}
                                                             {relatorio.dislikes}
                                                           </p>

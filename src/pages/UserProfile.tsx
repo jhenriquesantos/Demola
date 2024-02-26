@@ -25,25 +25,50 @@ IonCard,IonBackButton,
 IonCardContent,
 IonText,
 IonRow,
-IonCol,
+IonCol,IonImg,IonButton,
 IonIcon,
 } from "@ionic/react";
 import { FaCamera } from 'react-icons/fa';
 
 import {
-heart,heartOutline,share,shareOutline,bookmark,bookmarkOutline,chevronDown,chevronUp,person,home,search,trash,notificationsOff,
+heart,thumbsUp,thumbsDown,shareOutline,bookmark,bookmarkOutline,chevronDown,chevronUp,person,home,search,trash,notificationsOff,
 notifications } from
 'ionicons/icons';
 import { useLocation, useHistory } from "react-router-dom";
 import { getFirestore, collection, getDocs,where, doc,getDoc,setDoc,updateDoc,arrayRemove, } from 'firebase/firestore';
 import { getAuth, signOut, onAuthStateChanged } from "firebase/auth";
 import { ref, uploadBytes, getDownloadURL, StorageReference,getStorage } from 'firebase/storage';
+
+interface Ocorrencia  {
+    id: string;
+    titulo: string;
+    descricao: string;
+    imagem: string; // Caminho da imagem
+    data: string;
+    problema: string;
+    
+    localizacao: {
+    codigoPostal: string;
+    freguesia: string;
+    streetName: string;
+    latitude: number; // Corrigido para ser do tipo number
+    longitude: number; // Corrigido para ser do tipo number
+    };
+    estado: string;
+    likes: number;
+    dislikes: number;
+    likeClicked: boolean; // Estado para controlar se o botão de like foi clicado
+    dislikeClicked: boolean; // Estado para controlar se o botão de dislike foi clicado
+}
 const UserProfile: React.FC = () => {
 const [userName, setUserName] = useState<string | null>(null);
+
     const [userEmail, setuserEmail] = useState<string | null>(null);
         const [userNIF, setuserNIF] = useState<string | null>(null);
             const [userFoto, setuserFoto] = useState<string | null>(null);
+            const [relatorioSelecionado, setRelatorioSelecionado] =  useState<Ocorrencia | null>(null);
                 const [isNewsExpanded, setIsNewsExpanded] = useState(false);
+                const [isOcorrenciasExpanded, setisOcorrenciasExpanded] = useState(false);
                 const [isEventsExpanded, setIsEventsExpanded] = useState(false);
                 const auth = getAuth(); // Initialize Firebase auth
                 const [savedNews, setSavedNews] = useState<any[]>([]);
@@ -151,7 +176,63 @@ const [userName, setUserName] = useState<string | null>(null);
                                     console.error("Erro ao remover notícia das notícias guardadas:", error);
                                 }
                             };
-
+                            ///////////////////////////////////////////////////////////InformacaoOcorrencias
+                          
+                            const [userOcorrencias, setUserOcorrencias] = useState<Ocorrencia[]>([]);
+                            useEffect(() => {
+                                console.log("Iniciando busca por ocorrências do usuário...");
+                                
+                                const fetchUserOcorrencias = async (): Promise<void> => {
+                                    const user = auth.currentUser;
+                                    if (user) {
+                                        const userEmail = user.email;
+                                        try {
+                                            const firestore = getFirestore();
+                                            const ocorrenciasCollectionRef = collection(firestore, "Ocorrencias");
+                                            const ocorrenciasQuerySnapshot = await getDocs(query(ocorrenciasCollectionRef, where("Email", "==", userEmail)));
+                                            const userOcorrencias: Ocorrencia[] = []; // Definindo explicitamente o tipo aqui
+                                            ocorrenciasQuerySnapshot.forEach((doc) => {
+                                                const ocorrenciaData = doc.data(); // Obtendo os dados do documento
+                                                const localizacao = ocorrenciaData.Localizacao || {}; // Verificando se 'Localizacao' está definido
+                                
+                                                userOcorrencias.push({
+                                                    id: doc.id,
+                                                    titulo: ocorrenciaData.Titulo || "",
+                                                    problema: ocorrenciaData.Problema || "",
+                                                    descricao: ocorrenciaData.Descricao || "",
+                                                    imagem: ocorrenciaData.Imagem || "",
+                                                    data: ocorrenciaData.Data || "",
+                                                    localizacao: {
+                                                        codigoPostal: localizacao.codigoPostal || "",
+                                                        freguesia: localizacao.freguesia || "",
+                                                        streetName: localizacao.streetName || "",
+                                                        latitude: localizacao.latitude || "",
+                                                        longitude: localizacao.longitude || "",
+                                                    },
+                                                    estado: ocorrenciaData.Estado || "",
+                                                    likes: ocorrenciaData.likes || 0,
+                                                    dislikes: ocorrenciaData.dislikes || 0,
+                                                    likeClicked: false,
+                                                    dislikeClicked: false,
+                                                });
+                                            });
+                                            setUserOcorrencias(userOcorrencias);
+                                            console.log("Ocorrências do usuário:", userOcorrencias);
+                                        } catch (error) {
+                                            console.error("Erro ao consultar ocorrências do usuário:", error);
+                                        }
+                                    } else {
+                                        console.log("Usuário não autenticado.");
+                                    }
+                                };
+                                    
+                            
+                                
+                                
+                                fetchUserOcorrencias();
+                            }, [auth]);
+                            
+                            
                             /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////InformacaoEventos
                             useEffect(() => {
                             const fetchSavedEvents = async () => {
@@ -473,14 +554,76 @@ const [userName, setUserName] = useState<string | null>(null);
                                                     ))}
 
                                                     <IonRow
-                                                        style={{ display: 'flex', alignItems: 'center', borderBottom: '2px solid #ccc',marginTop: '20px' }}>
-                                                        <IonCardTitle style={{ marginBottom:'20px' }}>Ocurrências
+                                                        style={{ display: 'flex', alignItems: 'center', borderBottom: '2px solid #ccc',marginTop: '20px' }}  onClick={()=> setisOcorrenciasExpanded(!isOcorrenciasExpanded)}>
+                                                        <IonCardTitle style={{ marginBottom:'20px' }}>Ocorrências
                                                             realizadas
                                                         </IonCardTitle>
                                                         <div style={{ marginLeft: 'auto' }}>
-                                                            <IonIcon icon={chevronDown} />
+                                                        <IonIcon icon={isOcorrenciasExpanded ? chevronUp :
+                                                                chevronDown} />
                                                         </div>
                                                     </IonRow>
+                                                    {isOcorrenciasExpanded && (
+                                                    <>
+                                                        {!relatorioSelecionado && (
+                                                            <IonList>
+                                                                {userOcorrencias.map((ocorrencia, index) => (
+                                                                    <IonItem key={ocorrencia.id} onClick={() => setRelatorioSelecionado(ocorrencia)}>
+                                                                        <IonLabel>
+                                                                            <h2>{ocorrencia.titulo}</h2>
+                                                                            <p style={{ marginTop: "10px" }}><strong>Tipo: </strong>{ocorrencia.problema}</p>
+                                                                            <p><strong>Freguesia: </strong>{ocorrencia.localizacao.freguesia}</p>
+                                                                            {/* Adicione mais informações conforme necessário */}
+                                                                        </IonLabel>
+                                                                    </IonItem>
+                                                                ))}
+                                                            </IonList>
+                                                        )}
+
+                                                        {relatorioSelecionado && (
+                                                            <>
+                                                                {/* Renderizar detalhes do relatório */}
+                                                                <IonCard>
+                                                                    <IonCardHeader>
+                                                                        <IonCardTitle>{relatorioSelecionado.titulo}</IonCardTitle>
+                                                                        <IonCardSubtitle style={{ marginLeft: "0px" }}>
+                                                                            {relatorioSelecionado.problema}
+                                                                        </IonCardSubtitle>
+                                                                    </IonCardHeader>
+                                                                    <IonCardContent>
+                                                                        <p>{relatorioSelecionado.descricao}</p>
+                                                                        <IonImg style={{ marginTop: "18px" }} src={relatorioSelecionado.imagem} alt={`Imagem do ${relatorioSelecionado.titulo}`} />
+                                                                        <p style={{ marginTop: "15px" }}>
+                                                                            <strong>Data:</strong> {relatorioSelecionado.data}
+                                                                        </p>
+                                                                        <p style={{ marginTop: "5px" }}>
+                                                                            <strong>Localização: </strong>
+                                                                            {relatorioSelecionado.localizacao.streetName + ", " +
+                                                                            relatorioSelecionado.localizacao.codigoPostal + ", " +
+                                                                            relatorioSelecionado.localizacao.freguesia}
+                                                                        </p>
+                                                                    
+                                                                        <p style={{ marginTop: "5px" }}>
+                                                                            <strong>Estado: </strong> {relatorioSelecionado.estado}
+                                                                        </p>
+                                                                        <p>
+                                                                            <IonIcon style={{ marginTop: "18px" }} icon={thumbsUp} />{""}
+                                                                            {relatorioSelecionado.likes}{" "}
+                                                                            <IonIcon style={{ marginTop: "18px", marginLeft: "8px" }} icon={thumbsDown} />{" "}
+                                                                            {relatorioSelecionado.dislikes}
+                                                                        </p>
+                                                                    </IonCardContent>
+                                                                </IonCard>
+
+                                                                <IonButton className="ion-margin" onClick={() => setRelatorioSelecionado(null)}>
+                                                                    Fechar detalhes
+                                                                </IonButton>
+                                                            </>
+                                                        )}
+                                                    </>
+                                                )}
+
+                                                       
                                                     <IonRow
                                                         style={{ display: 'flex', alignItems: 'center', borderBottom: '2px solid #ccc', marginTop: '20px' }}
                                                         onClick={()=> setIsEventsExpanded(!isEventsExpanded)}>
@@ -491,7 +634,7 @@ const [userName, setUserName] = useState<string | null>(null);
                                                                 chevronDown} />
                                                         </div>
                                                     </IonRow>
-
+                                                   
                                                     {isEventsExpanded && (
                                                     <IonList>
 
