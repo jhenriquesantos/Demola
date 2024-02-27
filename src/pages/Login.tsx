@@ -7,23 +7,27 @@ import React, {
   ChangeEvent,
   FormEvent,
 } from "react";
-import firebase from 'firebase/app';
+import firebase from "firebase/app";
 import style from "./css/Login.module.css";
 import Button from "../components/UI/Button/Button";
 import AuthContext from "../components/context/auth-context";
 import Input from "../components/UI/Input/Input";
 import { initializeApp } from "firebase/app";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
-import { useHistory } from 'react-router-dom';
+import { useHistory } from "react-router-dom";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 
 import "./css/index.css";
 import "./css/toolbar.css";
-import 'firebase/auth';
+import "firebase/auth";
 import {
   IonButtons,
-  IonCard,IonCol,IonGrid,IonRow,
+  IonCard,
+  IonCol,
+  IonAlert,
+  IonGrid,
+  IonRow,
   IonContent,
   IonHeader,
   IonIcon,
@@ -46,7 +50,7 @@ const firebaseConfig = {
   storageBucket: "demola-12912.appspot.com",
   messagingSenderId: "951594490971",
   appId: "1:951594490971:web:5502ac11525cb92488337e",
-  measurementId: "G-R19WCW6F1F"
+  measurementId: "G-R19WCW6F1F",
 };
 
 const app = initializeApp(firebaseConfig);
@@ -92,8 +96,15 @@ const passReducer = (
 
 const Login: React.FC = (props) => {
   const [formIsValid, setFormIsValid] = useState(false);
-
+  const [showAlert, setShowAlert] = useState(false); // State para mostrar ou ocultar o alerta
+  const [showAlertLoginBemsucedido, setshowAlertLoginBemsucedido] =
+    useState(false); // State para mostrar ou ocultar o alerta
+  const [alertMessage, setAlertMessage] = useState(""); // Mensagem a ser exibida no alerta
   const ctx = useContext(AuthContext);
+
+  const handleButtonClick = () => {
+    history.push("/Register");
+  };
 
   const emailInputRef = useRef<HTMLInputElement>(null);
   const passInputRef = useRef<HTMLInputElement>(null);
@@ -144,16 +155,25 @@ const Login: React.FC = (props) => {
   const history = useHistory();
   const submitHandler = async (event: FormEvent) => {
     event.preventDefault();
-  
+
     try {
-      const response = await signInWithEmailAndPassword(auth, emailState.value, passState.value);
-  
+      const response = await signInWithEmailAndPassword(
+        auth,
+        emailState.value,
+        passState.value
+      );
+
       // Check if login was successful
       if (response.user) {
         console.log("Login successful. Logging in...");
         ctx.onLogin(emailState.value, passState.value);
-        // Redirect to Index page or perform any other navigation logic
-        history.push('/index');
+        setshowAlertLoginBemsucedido(true);
+
+        // Redirecionar para a página de índice após 1 segundo
+        setTimeout(() => {
+          setshowAlertLoginBemsucedido(false);
+          history.push("/index");
+        }, 1500);
       } else {
         console.error("Login failed");
       }
@@ -166,63 +186,73 @@ const Login: React.FC = (props) => {
       }
     }
   };
-  
- 
 
   return (
     <IonPage>
-      
       <IonContent
-  fullscreen
-  className={`${style.customBackground} ion-text-center ion-align-items-center`}
-  scrollEvents={true}
->
-  <div className="ion-padding">
-    <IonGrid className="ion-align-items-center ion-justify-content-center">
-      <IonRow>
-        <IonCol size="12" size-md="6" offsetMd="3">
-          <IonCard className={style.login}>
-            <img src="/assets/logo.png" className={style.logo} alt="Logo"></img>
-            <form onSubmit={submitHandler}>
-              <Input
-                ref={emailInputRef}
-                isValid={emailIsValid}
-                label="E-mail"
-                id="email"
-                type="email"
-                value={emailState.value}
-                onChange={emailChangeHandler}
-                onBlur={validateEmailHandler}
-              ></Input>
-              <Input
-                ref={passInputRef}
-                isValid={passIsValid}
-                label="Password"
-                id="password"
-                type="password"
-                value={passState.value}
-                onChange={passwordChangeHandler}
-                onBlur={validatePasswordHandler}
-              />
-              <div className={style.actions}>
-                <Button type="submit" className={style.btn}>
-                  Login
-                </Button>
-                <Button className={style.btn} onClick={ctx.onLogout}>
-                  Logout
-                </Button>
-                <button className={style.signup}>
-                  Não possui conta? Clique aqui
-                </button>
-              </div>
-            </form>
-          </IonCard>
-        </IonCol>
-      </IonRow>
-    </IonGrid>
-  </div>
-</IonContent>
-
+        fullscreen
+        className={`${style.customBackground} ion-align-items-center`}
+        scrollEvents={true}
+      >
+        <div className="ion-padding">
+          <IonGrid className="ion-align-items-center ion-justify-content-center">
+            <IonRow>
+              <IonCol size="12" size-md="6" offsetMd="3">
+                <IonCard className={style.login}>
+                  <img
+                    src="/assets/logo.png"
+                    className={style.logo}
+                    alt="Logo"
+                  ></img>
+                  <form onSubmit={submitHandler}>
+                    <Input
+                      ref={emailInputRef}
+                      isValid={emailIsValid}
+                      label="E-mail"
+                      id="email"
+                      type="email"
+                      value={emailState.value}
+                      onChange={emailChangeHandler}
+                      onBlur={validateEmailHandler}
+                    ></Input>
+                    <Input
+                      ref={passInputRef}
+                      isValid={passIsValid}
+                      label="Password"
+                      id="password"
+                      type="password"
+                      value={passState.value}
+                      onChange={passwordChangeHandler}
+                      onBlur={validatePasswordHandler}
+                    />
+                    <div className={style.actions}>
+                      <Button type="submit" className={style.btn}>
+                        Login
+                      </Button>
+                      <Button className={style.btn} onClick={handleButtonClick}>
+                        Registar
+                      </Button>
+                    </div>
+                  </form>
+                </IonCard>
+              </IonCol>
+            </IonRow>
+          </IonGrid>
+        </div>
+        <IonAlert
+          isOpen={showAlert}
+          onDidDismiss={() => setShowAlert(false)}
+          header="Aviso"
+          message="Email ou palavra-passe incorreta"
+          buttons={["OK"]}
+        />
+        <IonAlert
+          isOpen={showAlertLoginBemsucedido}
+          onDidDismiss={() => setshowAlertLoginBemsucedido(false)}
+          header="Aviso"
+          message="Login bem sucedido"
+        />
+      </IonContent>
     </IonPage>
   );
 };

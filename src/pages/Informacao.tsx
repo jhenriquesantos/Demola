@@ -29,7 +29,7 @@ import viana from "../assets/10916.png";
 import "./css/toolbar.css";
 import { motion } from "framer-motion";
 import Modal from "react-modal";
-Modal.setAppElement('#root');
+Modal.setAppElement("#root");
 interface Category {
   id: number;
   title: string;
@@ -98,32 +98,31 @@ const Informacao: React.FC = () => {
     },
   ];
   const customStyles = {
- 
     content: {
-      border: 'none', // Remover a borda
-      padding: '0',   // Remover o preenchimento interno
-      boxShadow: 'none !important', // Remover a sombra usando !important para garantir precedência
+      border: "none", // Remover a borda
+      padding: "0", // Remover o preenchimento interno
+      boxShadow: "none !important", // Remover a sombra usando !important para garantir precedência
     },
   };
   return (
-    <IonPage >
-       <IonHeader class="ion-no-border">
+    <IonPage>
+      <IonHeader class="ion-no-border">
         <IonToolbar>
-          <IonButtons  slot="start">
+          <IonButtons slot="start">
             <IonMenuButton color="dark" />
           </IonButtons>
-
         </IonToolbar>
       </IonHeader>
 
       <IonContent fullscreen className="ion-padding">
-      <IonHeader class="ion-no-border" >
+        <IonHeader class="ion-no-border">
           <IonToolbar>
-          <IonTitle style={{marginLeft:'-17px'}} size="large"><strong>Governo local</strong></IonTitle>
+            <IonTitle style={{ marginLeft: "-17px" }} size="large">
+              <strong>Governo local</strong>
+            </IonTitle>
           </IonToolbar>
-      </IonHeader>
+        </IonHeader>
 
-     
         <div className="ion-padding">
           <img
             src={letter}
@@ -137,13 +136,13 @@ const Informacao: React.FC = () => {
         </div>
 
         <Modal
-  isOpen={modalIsOpen}
-  onRequestClose={() => setModalIsOpen(false)}
-  style={customStyles}
->
+          isOpen={modalIsOpen}
+          onRequestClose={() => setModalIsOpen(false)}
+          style={customStyles}
+          className="modal"
+        >
           <motion.div
-            className="motion2"
-            initial={{ y: 0, scale: 0, rotate: 180 }}
+            initial={{ y: 0, scale: 0, rotate: 50 }}
             animate={{
               y: 0,
               scale: 1,
@@ -156,7 +155,7 @@ const Informacao: React.FC = () => {
             }}
           >
             <IonCard className="maincard">
-              <IonCardTitle style={{ textAlign: "center", top: 15 }}>
+              <IonCardTitle style={{ textAlign: "center", top: 12 }}>
                 Presidência
               </IonCardTitle>
               <IonCardContent>
@@ -196,16 +195,18 @@ const Informacao: React.FC = () => {
             </IonCard>
           </motion.div>
         </Modal>
-        <IonHeader class="ion-no-border" >
+        <IonHeader class="ion-no-border">
           <IonToolbar>
-            <IonCardTitle style={{ marginTop: '20px' }}  >Executivo</IonCardTitle>
+            <IonCardTitle style={{ marginTop: "20px" }}>Executivo</IonCardTitle>
           </IonToolbar>
-      </IonHeader>
-       
+        </IonHeader>
 
         {executiveMembers.map((member, index) => (
           <IonCard key={index}>
-            <div style={{ marginTop: '30px' }} className="ion-text-center ion-align-items-center">
+            <div
+              style={{ marginTop: "30px" }}
+              className="ion-text-center ion-align-items-center"
+            >
               <img src={member.imagem} className="shad" />
             </div>
 

@@ -34,12 +34,14 @@
   margin: 0px;
   border-radius: 27px;
 }
-.motion2 {
-  background-color: #303030;
-  border-radius: 27px;
-
-  box-shadow: 0 12px 18px rgba(0, 0, 0, 0.5);
+.modal {
+  width: 22rem;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
+
 .titulo {
   display: block;
   margin-left: auto;
