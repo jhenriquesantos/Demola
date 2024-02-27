@@ -25,7 +25,8 @@ import "firebase/auth";
 import {
   IonButtons,
   IonCard,
-  IonCol,IonAlert,
+  IonCol,
+  IonAlert,
   IonGrid,
   IonRow,
   IonContent,
@@ -97,10 +98,11 @@ const passReducer = (
 const Login: React.FC = (props) => {
   const [formIsValid, setFormIsValid] = useState(false);
   const [showAlert, setShowAlert] = useState(false); // State para mostrar ou ocultar o alerta
-  const [showAlertLoginBemsucedido, setshowAlertLoginBemsucedido] = useState(false); // State para mostrar ou ocultar o alerta
+  const [showAlertLoginBemsucedido, setshowAlertLoginBemsucedido] =
+    useState(false); // State para mostrar ou ocultar o alerta
   const [alertMessage, setAlertMessage] = useState(""); // Mensagem a ser exibida no alerta
   const ctx = useContext(AuthContext);
-  
+
   const handleButtonClick = () => {
     history.push("/Register");
   };
@@ -167,7 +169,7 @@ const Login: React.FC = (props) => {
         console.log("Login successful. Logging in...");
         ctx.onLogin(emailState.value, passState.value);
         setshowAlertLoginBemsucedido(true);
-        
+
         // Redirecionar para a página de índice após 1 segundo
         setTimeout(() => {
           setshowAlertLoginBemsucedido(false);
@@ -192,7 +194,7 @@ const Login: React.FC = (props) => {
     <IonPage>
       <IonContent
         fullscreen
-        className={`${style.customBackground} ion-text-center ion-align-items-center`}
+        className={`${style.customBackground} ion-align-items-center`}
         scrollEvents={true}
       >
         <div className="ion-padding">
@@ -233,7 +235,6 @@ const Login: React.FC = (props) => {
                       <Button className={style.btn} onClick={handleButtonClick}>
                         Registar
                       </Button>
-                    
                     </div>
                   </form>
                 </IonCard>
@@ -242,20 +243,18 @@ const Login: React.FC = (props) => {
           </IonGrid>
         </div>
         <IonAlert
-        isOpen={showAlert}
-        onDidDismiss={() => setShowAlert(false)}
-        header="Aviso"
-        message="Email ou palavra-passe incorreta"
-      
-        buttons={['OK']}
-      />
-      <IonAlert
-        isOpen={showAlertLoginBemsucedido}
-        onDidDismiss={() => setshowAlertLoginBemsucedido(false)}
-        header="Aviso"
-        message="Login bem sucedido"
-              
-      />
+          isOpen={showAlert}
+          onDidDismiss={() => setShowAlert(false)}
+          header="Aviso"
+          message="Email ou palavra-passe incorreta"
+          buttons={["OK"]}
+        />
+        <IonAlert
+          isOpen={showAlertLoginBemsucedido}
+          onDidDismiss={() => setshowAlertLoginBemsucedido(false)}
+          header="Aviso"
+          message="Login bem sucedido"
+        />
       </IonContent>
     </IonPage>
   );
