@@ -13,7 +13,7 @@ import {
   IonCardSubtitle,
   IonList,
   IonItem,
-  IonGrid,
+  IonGrid,IonIcon,
   IonRow,
   IonCol,
   IonLabel,
@@ -23,69 +23,104 @@ import {
   IonChip,
 } from "@ionic/react";
 import "./css/informacao.css";
-
+import {
+  heart,thumbsUp,thumbsDown,shareOutline,bookmark,bookmarkOutline,chevronDown,chevronUp,person,home,search,trash,notificationsOff,
+  notifications } from
+  'ionicons/icons';
 import letter from "../assets/undraw_confidential_letter_w6ux.svg";
 import viana from "../assets/10916.png";
 import "./css/toolbar.css";
 import { motion } from "framer-motion";
 import Modal from "react-modal";
+import { getFirestore, collection, getDocs,where,setDoc,doc,getDoc } from 'firebase/firestore';
+import { getAuth, signOut, onAuthStateChanged } from "firebase/auth";
+import app from './firebaseConfig';
+import { query, orderBy, limit } from 'firebase/firestore';
+
 Modal.setAppElement('#root');
 interface Category {
   id: number;
   title: string;
   content: string;
 }
-
-interface ExecutiveMember {
+interface ExecutivoMember {
+  id: string;
   nome: string;
-  funcao: string;
-  email: string;
   areas: string;
+  email: string;
+  funcao: string;
   partido: string;
   imagem: string;
 }
 
 const Informacao: React.FC = () => {
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [isInformacaoExpanded, setisInformacaoExpanded] = useState(false);
+  const [isReuniaoExpanded, setisReuniaoExpanded] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
-  const [newCategoryTitle, setNewCategoryTitle] = useState<string>("");
-  const [newCategoryContent, setNewCategoryContent] = useState<string>("");
-
-  const [executiveMembers, setExecutiveMembers] = useState<ExecutiveMember[]>(
-    []
-  );
-  const [newMemberName, setNewMemberName] = useState<string>("");
-  const [newMemberRole, setNewMemberRole] = useState<string>("");
-
   const [modalIsOpen, setModalIsOpen] = useState(false);
+  const [Executivo, setExecutivo] = useState<ExecutivoMember[]>([]);
+  
+  const fetchExecutivo = async () => {
+    try {
+      const db = getFirestore(app);
+      const newsCollection = collection(db, "Executivo");
+      const querySnapshot = await getDocs(newsCollection);
+      
+      const newsExecutivo: ExecutivoMember[] = querySnapshot.docs.map((doc) => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          nome: data.nome || "",
+          areas: data.areas || "",
+          imagem: data.imagem || "",
+          email: data.email || "",
+          funcao: data.funcao || "",
+          partido: data.partido || "",
+        };
+      });
+      
+      // Reordena a lista de membros do executivo
+      const orderedExecutivo = reorderExecutivo(newsExecutivo);
+      // Atualiza o estado com a lista reordenada
+      setExecutivo(orderedExecutivo);
+      
+    } catch (error) {
+      console.error("Erro ao buscar dados:", error);
+    }
+  };
 
   useEffect(() => {
-    // Adicione os exemplos de categorias apenas uma vez durante a montagem
-    setCategories([...exemplosDeCategorias]);
+    fetchExecutivo();
+  }, []); 
+  
+  const reorderExecutivo = (executivoArray: ExecutivoMember[]) => {
+    // Filtra o membro com a função "Presidente da Câmara"
+    const presidente = executivoArray.find(member => member.funcao === "Presidente da Câmara");
+  
+    // Filtra o membro com a função "Vice-presidente"
+    const vicepresidente = executivoArray.find(member => member.funcao.toLowerCase().includes("Vice-presidente"));
+  
+    // Filtra os membros que não são "Presidente da Câmara" ou "Vice-presidente"
+    const outrosMembros = executivoArray.filter(member => member.funcao !== "Presidente da Câmara" && member.funcao !== "Vice-presidente");
+  
+    // Constrói a lista de membros reordenada
+    let orderedExecutivo: ExecutivoMember[] = [];
+    
+    if (presidente) {
+      orderedExecutivo.push(presidente);
+    }
+    
+    if (vicepresidente) {
+      orderedExecutivo.push(vicepresidente);
+    }
+    
+    orderedExecutivo = orderedExecutivo.concat(outrosMembros);
+  
+    return orderedExecutivo;
+  };
+  
 
-    // Exemplo de membros do Poder Executivo
-    setExecutiveMembers([
-      {
-        nome: "Luis Nobre",
-        funcao: "Presidente da Câmara",
-        email: "luisnobre@cm-viana-castelo.pt",
-        areas:
-          "Administração Financeira, Obras Públicas e Reabilitação Urbana, Internacionalização, Coesão Territorial,Desenvolvimento Económico e Turismo",
-        partido: "PS",
-        imagem: "assets/luis.png",
-      },
-      {
-        nome: "Manuel Vitorino",
-        funcao: "Vice-presidente / Vereador",
-        email: "vitorino@cm-viana-castelo.pt",
-        areas: "Educação, Ciência e Conhecimento e Cultura",
-        partido: "PS",
-        imagem: "assets/mauel.png",
-      },
-      // Adicione mais membros conforme necessário
-    ]);
-  }, []);
-
+  
   const handleSelectCategory = (index: number) => {
     setSelectedCategory(index);
   };
@@ -137,10 +172,10 @@ const Informacao: React.FC = () => {
         </div>
 
         <Modal
-  isOpen={modalIsOpen}
-  onRequestClose={() => setModalIsOpen(false)}
-  style={customStyles}
->
+          isOpen={modalIsOpen}
+          onRequestClose={() => setModalIsOpen(false)}
+          style={customStyles}
+        >
           <motion.div
             className="motion2"
             initial={{ y: 0, scale: 0, rotate: 180 }}
@@ -196,54 +231,73 @@ const Informacao: React.FC = () => {
             </IonCard>
           </motion.div>
         </Modal>
-        <IonHeader class="ion-no-border" >
-          <IonToolbar>
-            <IonCardTitle style={{ marginTop: '20px' }}  >Executivo</IonCardTitle>
-          </IonToolbar>
-      </IonHeader>
+  
+        <IonCard style={{ marginTop: '50px' }}>
+  <IonCardHeader class="ion-no-border">
+    <IonRow
+      style={{ display: 'flex', alignItems: 'center', borderBottom: '2px solid #ccc', marginTop: '20px' }}
+      onClick={() => setisInformacaoExpanded(!isInformacaoExpanded)}>
+      <IonCardTitle style={{ marginBottom: '20px' }}>Executivo</IonCardTitle>
+      <div style={{ marginLeft: 'auto' }}>
+        <IonIcon icon={isInformacaoExpanded ? chevronUp : chevronDown} />
+      </div>
+    </IonRow>
+    {isInformacaoExpanded && (
+    <IonCardContent>
+    {Executivo.map((member, index) => (
+      <IonCard key={index}>
+        <div style={{ marginTop: '30px' }} className="ion-text-center ion-align-items-center">
+          <img src={member.imagem} className="shad" />
+        </div>
+        <IonCardHeader>
+          <IonCardTitle>{member.nome}</IonCardTitle>
+          <IonCardSubtitle>
+            <IonChip outline={true} className="partido">
+              {member.partido}
+            </IonChip>
+          </IonCardSubtitle>
+        </IonCardHeader>
+        <IonCardContent>
+          <IonGrid>
+            <IonRow>
+              <IonCol size="12">
+                <IonLabel>{member.funcao}</IonLabel>
+              </IonCol>
+            </IonRow>
+            <IonRow>
+              <IonCol size="12">
+                <IonLabel>
+                  <strong>Áreas Funcionais: </strong>
+                  {member.areas}
+                </IonLabel>
+              </IonCol>
+            </IonRow>
+            <IonRow>
+              <IonCol size="12">
+                <IonLabel>
+                  <strong>Email: </strong>
+                  {member.email}
+                </IonLabel>
+              </IonCol>
+            </IonRow>
+          </IonGrid>
+        </IonCardContent>
+      </IonCard>
+    ))}
+  </IonCardContent>
+  )}
+    <IonRow
+      style={{ display: 'flex', alignItems: 'center', borderBottom: '2px solid #ccc', marginTop: '20px' }}
+      onClick={() => setisReuniaoExpanded(!isReuniaoExpanded)}>
+      <IonCardTitle style={{ marginBottom: '20px' }}>Reuniões de Câmara</IonCardTitle>
+      <div style={{ marginLeft: 'auto' }}>
+        <IonIcon icon={isReuniaoExpanded ? chevronUp : chevronDown} />
+      </div>
+    </IonRow>
+  </IonCardHeader>
+
+</IonCard>
        
-
-        {executiveMembers.map((member, index) => (
-          <IonCard key={index}>
-            <div style={{ marginTop: '30px' }} className="ion-text-center ion-align-items-center">
-              <img src={member.imagem} className="shad" />
-            </div>
-
-            <IonCardHeader>
-              <IonCardTitle>{member.nome}</IonCardTitle>
-              <IonCardSubtitle>
-                <IonChip outline={true} className="partido">
-                  {member.partido}
-                </IonChip>
-              </IonCardSubtitle>
-            </IonCardHeader>
-            <IonCardContent>
-              <IonGrid>
-                <IonRow>
-                  <IonCol size="12">
-                    <IonLabel>{member.funcao}</IonLabel>
-                  </IonCol>
-                </IonRow>
-                <IonRow>
-                  <IonCol size="12">
-                    <IonLabel>
-                      <strong>Áreas Funcionais: </strong>
-                      {member.areas}
-                    </IonLabel>
-                  </IonCol>
-                </IonRow>
-                <IonRow>
-                  <IonCol size="12">
-                    <IonLabel>
-                      <strong>Email: </strong>
-                      {member.email}
-                    </IonLabel>
-                  </IonCol>
-                </IonRow>
-              </IonGrid>
-            </IonCardContent>
-          </IonCard>
-        ))}
       </IonContent>
     </IonPage>
   );

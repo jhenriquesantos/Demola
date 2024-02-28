@@ -29,10 +29,15 @@
   justify-content: center;
   align-items: center;
 }
-
+.actions .btn {
+  width: 80%; /* Adjust this value as needed */
+  white-space: nowrap; 
+}
 .actions {
   text-align: center;
   margin-top: 1.5rem;
+ 
+  justify-content: space-around; /* Adjust as needed */
 }
 
 .signup {
@@ -45,4 +50,13 @@
     align-items: center;
     flex-direction: row;
   }
+}
+.rememberCheckbox {
+  display: flex;
+  align-items: center;
+ 
+ 
+}
+.rememberCheckbox label {
+  margin-right: -58%; /* Espaçamento entre o texto e a caixa de seleção */
 }

@@ -24,11 +24,11 @@ import { useLocation, useHistory, } from "react-router-dom";
 import {
 homeSharp,
 informationCircleSharp,
-walletSharp,
+walletSharp,newspaperSharp,
 ribbonSharp,
 folderSharp,
 chatbubblesSharp,
-calendarSharp,
+calendarSharp,peopleSharp,
 carSharp,
 barChartSharp,
 logOutSharp,
@@ -49,14 +49,14 @@ items: [
 {
 title: "Notícias",
 url: "/Index",
-iosIcon: homeSharp,
-mdIcon: homeSharp,
+iosIcon: newspaperSharp,
+mdIcon: newspaperSharp,
 },
 {
-title: "Informação",
+title: "Câmara Municipal",
 url: "/Informacao",
-iosIcon: informationCircleSharp,
-mdIcon: informationCircleSharp,
+iosIcon: peopleSharp,
+mdIcon: peopleSharp,
 },
 {
 title: "Despesas",

@@ -189,8 +189,8 @@ useEffect(() => {
     };
     
     useEffect(() => {
-        fetchUserData();
-    }, [atualizarDadosUsuario]);
+      fetchUserData();
+  }, [atualizarDadosUsuario, tiposOcorrenciasSelecionados,freguesiasSelecionadas]);
 
           const handleLike = async (relatorio: Relatorio) => {
             try {
@@ -583,7 +583,7 @@ useEffect(() => {
                                       setFreguesiaSelecionada(event.target.value);
                                       };
 
-                                      /////////////////////////////////////freguesiasFiltro
+                                      
 
                                       /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////Mapa
                                       const handleMapClick = async (e: L.LeafletMouseEvent) => {
@@ -668,58 +668,75 @@ useEffect(() => {
                                               }, [auth]);
                                               const [alertaCamposVazios, setAlertaCamposVazios] = useState(false);
                                               const submitReport = async () => {
-
-
-                                              if (!userName || !userEmail || !userNIF || !tiposOcurrenciasSelecionada ||
-                                              !titulo || !descricaoProblema || !imagem || !details.streetName ||
-                                              !details.freguesia || !codigoPostal) {
-                                              // Mostrar alerta se algum campo estiver vazio
-                                              setAlertaCamposVazios(true);
-                                              return; // Não envie o relatório se algum campo estiver vazio
+                                              
+                                                if (!userName || typeof userName !== 'string') {
+                                                  console.error('userName é inválido');
+                                                  return;
                                               }
+                                              if (!userEmail || typeof userEmail !== 'string') {
+                                                console.error('userEmail é inválido');
+                                                return;
+                                            }
+                                            if (!userNIF || typeof userNIF !== 'string') {
+                                              console.error('userNIF é inválido');
+                                              return;
+                                          }
+                                          
+                                              // Remover espaços extras do início e do final do userName
+                                              const trimmedUserName = userName.trim();
+                                              const trimmeduserEmail = userEmail.trim();
+                                              const trimmeduserNIF = userNIF.trim();
 
-                                              // Enviar o relatório...
-                                              const storage = getStorage(app);
-                                              const storageRef = ref(storage, `Ocorrencias/${imagem.name}`);
-                                              await uploadBytes(storageRef, imagem);
-                                              const imageUrl = await getDownloadURL(storageRef);
-
-                                              try {
-                                              const docRef = await addDoc(collection(db, 'Ocorrencias'), {
-                                              Nome: userName,
-                                              Email: userEmail,
-                                              Nif: userNIF,
-                                              Problema: tiposOcurrenciasSelecionada,
-                                              Titulo: titulo,
-                                              Descricao: descricaoProblema,
-                                              Imagem: imageUrl,
-                                              Localizacao: { ...details, freguesia: freguesiaSelecionada, latitude:
-                                              localizacaoMarcada ? localizacaoMarcada.lat : null, longitude:
-                                              localizacaoMarcada ? localizacaoMarcada.lng : null,} ,
-                                              Data: dataAtual,
-                                              likes: 0,
-                                              dislikes: 0,
-                                              Estado: "Por resolver",
-                                              });
-                                              setNome("");
-                                              setEmail("");
-                                              setDescricaoProblema("");
-                                              setLocalizacao(null);
-                                              setImagem(null);
-                                              setLocalizacaoMarcada(null);
-                                              setStreetName("");
-                                              setFreguesia("");
-                                              setTitulo("");
-                                              setcodigoPostal("");
-                                              settiposOcurrenciasSelecionada("");
-                                              console.log('Relatório gravado com sucesso:', docRef.id);
-                                              setShowAlert(true);
-                                              setDetails({ streetName: "", freguesia: "", codigoPostal: "" });
-                                              } catch (error) {
-                                              console.error('Erro ao gravar relatório:', error);
-                                              setShowAlertErroEliminar(true);
-                                              }
-                                              };
+                                                if (!userName || !userEmail || !userNIF || !tiposOcurrenciasSelecionada ||
+                                                !titulo || !descricaoProblema || !imagem || !details.streetName ||
+                                                !details.freguesia || !codigoPostal) {
+                                                // Mostrar alerta se algum campo estiver vazio
+                                                setAlertaCamposVazios(true);
+                                                return; // Não envie o relatório se algum campo estiver vazio
+                                                }
+  
+                                                // Enviar o relatório...
+                                                const storage = getStorage(app);
+                                                const storageRef = ref(storage, `Ocorrencias/${imagem.name}`);
+                                                await uploadBytes(storageRef, imagem);
+                                                const imageUrl = await getDownloadURL(storageRef);
+  
+                                                try {
+                                                const docRef = await addDoc(collection(db, 'Ocorrencias'), {
+                                                Nome: trimmedUserName,
+                                                Email: trimmeduserEmail,
+                                                Nif: trimmeduserNIF,
+                                                Problema: tiposOcurrenciasSelecionada,
+                                                Titulo: titulo,
+                                                Descricao: descricaoProblema,
+                                                Imagem: imageUrl,
+                                                Localizacao: { ...details, freguesia: freguesiaSelecionada, latitude:
+                                                localizacaoMarcada ? localizacaoMarcada.lat : null, longitude:
+                                                localizacaoMarcada ? localizacaoMarcada.lng : null,} ,
+                                                Data: dataAtual,
+                                                likes: 0,
+                                                dislikes: 0,
+                                                Estado: "Por resolver",
+                                                });
+                                                setNome("");
+                                                setEmail("");
+                                                setDescricaoProblema("");
+                                                setLocalizacao(null);
+                                                setImagem(null);
+                                                setLocalizacaoMarcada(null);
+                                                setStreetName("");
+                                                setFreguesia("");
+                                                setTitulo("");
+                                                setcodigoPostal("");
+                                                settiposOcurrenciasSelecionada("");
+                                                console.log('Relatório gravado com sucesso:', docRef.id);
+                                                setShowAlert(true);
+                                                setDetails({ streetName: "", freguesia: "", codigoPostal: "" });
+                                                } catch (error) {
+                                                console.error('Erro ao gravar relatório:', error);
+                                                setShowAlertErroEliminar(true);
+                                                }
+                                                };
 
 
                                               ///////////////////modalInformationOcorrencias
@@ -772,20 +789,19 @@ useEffect(() => {
                                                   <motion.div>
 
                                                     
-                                                    <div className="form-group">
+                                                  <div className="form-group">
                                                       <h5>Nome:</h5>
-                                                      <IonInput  style={{ border: '1px solid #ccc', borderRadius: '5px', padding: '8px' }}  type="text" value={userName} readonly />
-
-                                                    </div>
+                                                      <IonInput style={{ border: '1px solid #ccc', borderRadius: '5px', padding: '8px' }} type="text" value={"  " + userName} readonly />
+                                                  </div>
 
                                                     <div className="form-group">
                                                       <h5>Email:</h5>
-                                                      <IonInput  style={{ border: '1px solid #ccc', borderRadius: '5px', padding: '8px' }}  type="text" value={userEmail} readonly />
+                                                      <IonInput  style={{ border: '1px solid #ccc', borderRadius: '5px', padding: '8px' }}  type="text" value={"  " + userEmail} readonly />
 
                                                     </div>
                                                     <div className="form-group">
                                                       <h5>NIF:</h5>
-                                                      <IonInput  style={{ border: '1px solid #ccc', borderRadius: '5px', padding: '8px' }}  type="text" value={userNIF} readonly />
+                                                      <IonInput  style={{ border: '1px solid #ccc', borderRadius: '5px', padding: '8px' }}  type="text" value={"  " + userNIF} readonly />
                                                       <div className="form-group">
                                                         <h5 style={{ display: 'flex', alignItems: 'center' }}>
                                                           Selecione o tipo de ocorrência:
@@ -888,7 +904,7 @@ useEffect(() => {
                                                     </div>
                                                     <div className="form-group">
                                                     <h5>Título:</h5>
-                                                    <IonInput placeholder="Insira o título" type="text" value={titulo} onIonChange={(e) => setTitulo(e.detail.value!)} 
+                                                    <IonInput placeholder="  Insira um título" type="text" value={titulo} onIonChange={(e) => setTitulo(e.detail.value!)} 
                                                               style={{ border: '1px solid #ccc', borderRadius: '5px', padding: '8px' }} />
                                                   </div>
 
@@ -985,14 +1001,14 @@ useEffect(() => {
                                               </IonList>
                                               <IonList>
                                               <IonItem>
-                                                 <IonSelect placeholder="Selecione o problema" value={tiposOcorrenciasSelecionados} onIonChange={handleTiposOcorrenciasChange}>
-                                                      
+                                                  <IonSelect placeholder="Selecione o problema" value={tiposOcorrenciasSelecionados} onIonChange={handleTiposOcorrenciasChange}>
+                                                      <IonSelectOption value="">Nenhum</IonSelectOption> {/* Opção para desselecionar */}
                                                       {tiposOcurrencias.map((tipo, index) => (
                                                           <IonSelectOption key={index} value={tipo}>{tipo}</IonSelectOption>
                                                       ))}
                                                   </IonSelect>
                                               </IonItem>
-                                            </IonList>
+                                          </IonList>
                                             <h1 style={{marginLeft:'13px'}}>Lista de ocorrências</h1>
                                                     {relatorioSelecionado && (
                                                     <>
