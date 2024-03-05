@@ -14,7 +14,7 @@ import app from './firebaseConfig';
 import {
 IonButtons,IonFooter,
 IonContent,IonSearchbar,
-IonHeader,
+IonHeader,IonRefresherContent,IonRefresher,RefresherEventDetail,
 IonMenuButton,
 IonPage,
 IonTitle,
@@ -37,7 +37,6 @@ const Index: React.FC = () => {
 
 const [news, setNews] = useState<Array<{ id:string,title: string; subtitle: string; imagem: string[]; description: string; data:
   string; logo: string; }>>([]);
-
   const fetchNews = async () => {
   try {
   const db = getFirestore(app);
@@ -81,7 +80,7 @@ const [news, setNews] = useState<Array<{ id:string,title: string; subtitle: stri
           const handleCardClick = (index: number) => {
           setExpandedCardIndex(expandedCardIndex === index ? null : index);
           };
-
+          
           const scrollToTop= () => {
           contentRef.current && contentRef.current.scrollToTop();
 
@@ -102,7 +101,7 @@ const [news, setNews] = useState<Array<{ id:string,title: string; subtitle: stri
           }, 300); // Ajuste o tempo conforme necessário
           };
           const history = useHistory();
-
+        
           const handleProfileClick = () => {
             // Navegue para a página de perfil quando a imagem do usuário for clicada
             history.push('/UserProfile');
@@ -315,9 +314,7 @@ useEffect(() => {
   }
 }, [news]);
 
-//Verficar quais noticias estao guardardas
 useEffect(() => {
-  // Esta função será executada sempre que a página for carregada
   const loadPage = async () => {
     const isNewsSaved = async (userEmail: string, newsId: string) => {
       if (!userEmail) return false;
@@ -351,28 +348,30 @@ useEffect(() => {
     }
   };
 
-  // Execute a função ao carregar a página apenas se a página ainda não tiver sido carregada
   if (!pageLoaded || history.action === 'POP') {
     loadPage();
-    setPageLoaded(true); // Defina pageLoaded como true após carregar a página pela primeira vez
+    setPageLoaded(true);
   }
-}, [news, pageLoaded]); 
+}, [news, pageLoaded, history.action]);
+
 
 
 
 
 
             return (
-            <IonPage>
+              <IonPage>
               <IonHeader class="ion-no-border">
                 <IonToolbar>
                   <IonButtons slot="start">
                     <IonMenuButton color="dark" />
+                    
                   </IonButtons>
                 </IonToolbar>
               </IonHeader>
-
-              <IonContent fullscreen className="ion-padding " ref={contentRef} scrollEvents={true}>
+        
+              <IonContent fullscreen className="ion-padding" ref={contentRef} scrollEvents={true}>
+             
                 {searchBarVisible &&
                 <IonSearchbar placeholder="Procurar" />}
                 <div>
@@ -490,5 +489,6 @@ useEffect(() => {
             </IonPage>
             );
             };
-
+ 
             export default Index;
+            

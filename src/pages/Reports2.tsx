@@ -136,6 +136,8 @@ useEffect(() => {
           if (tiposOcorrenciasSelecionados.length > 0) {
               relatoriosFiltrados = relatoriosFiltrados.filter(relatorio => tiposOcorrenciasSelecionados.includes(relatorio.problema));
           }
+         
+          relatoriosFiltrados.sort((a, b) => b.likes - a.likes);
 
           setRelatorios(relatoriosFiltrados);
       } catch (error) {
@@ -689,7 +691,7 @@ useEffect(() => {
 
                                                 if (!userName || !userEmail || !userNIF || !tiposOcurrenciasSelecionada ||
                                                 !titulo || !descricaoProblema || !imagem || !details.streetName ||
-                                                !details.freguesia || !codigoPostal) {
+                                                !details.freguesia || !codigoPostal || !freguesiaSelecionada) {
                                                 // Mostrar alerta se algum campo estiver vazio
                                                 setAlertaCamposVazios(true);
                                                 return; // Não envie o relatório se algum campo estiver vazio

@@ -24,7 +24,8 @@ IonCardSubtitle,
 IonCard,IonBackButton,
 IonCardContent,
 IonText,
-IonRow,
+IonRow, IonRefresher,
+IonRefresherContent,
 IonCol,IonImg,IonButton,
 IonIcon,
 } from "@ionic/react";
@@ -38,6 +39,7 @@ import { useLocation, useHistory } from "react-router-dom";
 import { getFirestore, collection, getDocs,where, doc,getDoc,setDoc,updateDoc,arrayRemove, } from 'firebase/firestore';
 import { getAuth, signOut, onAuthStateChanged } from "firebase/auth";
 import { ref, uploadBytes, getDownloadURL, StorageReference,getStorage } from 'firebase/storage';
+
 
 interface Ocorrencia  {
     id: string;
@@ -88,8 +90,8 @@ const [userName, setUserName] = useState<string | null>(null);
                     };
                         /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////INFROMACAONoticiaGuardaDAS
                      
-                                               
-                            useEffect(() => {
+                                    
+                    useEffect(() => {
                             const fetchSavedNews = async () => {
                             const user = auth.currentUser; // Obtenha o usuário atualmente autenticado
 
@@ -161,6 +163,7 @@ const [userName, setUserName] = useState<string | null>(null);
                                                 const updatedSavedNewsIds = savedNewsIds.filter((id: string, idx: number) => idx !== index);
                                                 await updateDoc(userDocRef, { noticiasGuardadas: updatedSavedNewsIds });
                                                 handleNoticias();
+                                                
                                                 console.log(`Notícia na posição ${index} removida da lista de notícias guardadas.`);
                                             } else {
                                                 console.log("Documento do usuário não encontrado.");
