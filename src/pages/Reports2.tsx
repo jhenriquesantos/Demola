@@ -58,12 +58,12 @@ data: string;
 problema: string;
 
 localizacao: {
-codigoPostal: string;
-freguesia: string;
-streetName: string;
-latitude: number; // Corrigido para ser do tipo number
-longitude: number; // Corrigido para ser do tipo number
-};
+  codigoPostal: string;
+  freguesia: string;
+  streetName: string;
+  latitude: number; // Corrigido para ser do tipo number
+  longitude: number; // Corrigido para ser do tipo number
+  };
 estado: string;
 likes: number;
 dislikes: number;

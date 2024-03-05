@@ -70,7 +70,7 @@ const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
         const order = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro",
         "Outubro", "Novembro", "Dezembro"];
         const [modalIsOpen2, setModalIsOpen2] = useState(false);
-
+        const [isExpanded, setIsExpanded] = useState(false);
         const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
           const [reunioesDoMes, setReunioesDoMes] = useState<Reuniao[]>([]);
             const initialReuniaoState: Reuniao | null = null;
@@ -140,13 +140,25 @@ const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
               const reunioesCollection = collection(db, "ReunioesCamara", mes, "Reuniao");
               const querySnapshot = await getDocs(reunioesCollection);
 
-              const reunioes = querySnapshot.docs.map((doc) => {
+              const reunioes: Reuniao[] = querySnapshot.docs.map((doc) => {
               const data = doc.data();
               return {
               id: doc.id,
               assunto: data.Assunto || "",
-              resolucao: data.Resolucao || "",
+              resolucao: data.Resolucao || []
               };
+              });
+
+              reunioes.forEach(reuniao => {
+              if (Array.isArray(reuniao.resolucao)) {
+              reuniao.resolucao = reuniao.resolucao.map((resolucaoItem: string) => {
+              const resolucaoArray = resolucaoItem.split('/');
+              const freguesia = resolucaoArray[0] || "";
+              const valor = resolucaoArray[1] || "";
+              const descricao = resolucaoArray[2] || "";
+              return `${freguesia}/${valor}/${descricao}`;
+              }).join('; '); // Separador para unir as resoluções processadas
+              }
               });
 
               setReunioesDoMes(reunioes);
@@ -164,6 +176,9 @@ const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
               console.error(`Erro ao buscar reuniões do mês ${mes}:`, error);
               }
               };
+
+
+
 
               const handleMonthClick = (mes: string) => {
               fetchReunioesDoMes(mes);
@@ -385,14 +400,61 @@ const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
                             </IonToolbar>
                           </IonHeader>
                           <IonContent className="ion-padding">
-                            {reunioesDoMes.map((reuniao) => (
-                            <IonCard key={reuniao.id}>
-                              <IonCardContent>
-                                <p><strong>Assunto:</strong> {reuniao.assunto}</p>
-                                <p><strong>Resolução:</strong> {reuniao.resolucao}</p>
-                              </IonCardContent>
-                            </IonCard>
+                            {reunioesDoMes.map((reuniao, index) => (
+                            <div key={reuniao.id} onClick={()=> handleReuniaoClick(reuniao)}>
+                              <IonCard>
+                                <IonCardContent>
+                                  <IonLabel style={{ display: "block", marginBottom: "17px", color:"black" }}>
+                                    <strong>Ponto {index +
+                                      1}:</strong>
+                                    <h2 style={{ marginTop: "10px" }}>{reuniao.assunto}</h2>
+                                  </IonLabel>
+                                  {selectedReuniao && selectedReuniao.id === reuniao.id && (
+                                  <div>
+                                    <IonLabel style={{ display: "block", marginTop: "30px" , color:"black" }}>
+                                      <h2><strong>Resolução:</strong></h2>
+                                    </IonLabel>
+                                    {reuniao.resolucao.split(';').map((resolucaoItem, index) => {
+                                    if (resolucaoItem.includes('/')) {
+                                    const [freguesia, valor, descricao] = resolucaoItem.split('/');
+                                    return (
+                                    <div key={index}>
+                                      <IonItem lines="none">
+                                        <IonLabel style={{ whiteSpace: 'normal' }}>
+                                          <strong>Freguesia:</strong> {freguesia}
+                                        </IonLabel>
+                                      </IonItem>
+                                      <IonItem lines="none">
+                                        <IonLabel style={{ whiteSpace: 'normal', marginTop:"-5px"}}>
+                                          <strong>Descrição:</strong>{descricao}
+                                        </IonLabel>
+                                      </IonItem>
+                                      <IonItem>
+                                        <IonLabel style={{ whiteSpace: 'normal', marginTop:"-20px" }}>
+                                          <strong>Valor:</strong> {valor}
+                                        </IonLabel>
+                                      </IonItem>
+                                    </div>
+                                    );
+                                    } else {
+                                    return (
+                                    <div key={index}>
+                                      <IonItem lines="none">
+                                        <IonLabel style={{ whiteSpace: 'normal' }}>
+                                        {resolucaoItem}
+                                        </IonLabel>
+                                      </IonItem>
+                                    </div>
+                                    );
+                                    }
+                                    })}
+                                  </div>
+                                  )}
+                                </IonCardContent>
+                              </IonCard>
+                            </div>
                             ))}
+
                           </IonContent>
                         </IonModal>
                       </IonCardContent>
