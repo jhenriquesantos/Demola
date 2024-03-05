@@ -79,35 +79,35 @@ const Contas: React.FC = () => {
       mes: "Fevereiro",
     },
     {
-      id: 2,
+      id: 3,
       categoria: "Infraestrutura",
       valor: 3500,
       subitens: ["Operação de Hospitais", "Programas de Saúde"],
       mes: "Fevereiro",
     },
     {
-      id: 2,
+      id: 4,
       categoria: "Assistência Social",
       valor: 6000,
       subitens: ["Operação de Hospitais", "Programas de Saúde"],
       mes: "Fevereiro",
     },
     {
-      id: 3,
+      id: 5,
       categoria: "Infraestrutura",
       valor: 12000,
       subitens: ["Manutenção de Estradas", "Redes de Água e Esgoto"],
       mes: "Janeiro",
     },
     {
-      id: 4,
+      id: 6,
       categoria: "Segurança Pública",
       valor: 4500,
       subitens: ["Salários de Policiais", "Manutenção de Veículos"],
       mes: "Fevereiro",
     },
     {
-      id: 4,
+      id: 7,
       categoria: "Cultura",
       valor: 7500,
       subitens: ["Salários de Policiais", "Manutenção de Veículos"],
@@ -115,165 +115,161 @@ const Contas: React.FC = () => {
     },
 
     {
-      id: 5,
+      id: 8,
       categoria: "Assistência Social",
       valor: 6000,
       subitens: ["Programas de Assistência Social", "Abrigos"],
       mes: "Janeiro",
     },
     {
-      id: 6,
+      id: 9,
       categoria: "Cultura",
       valor: 3000,
       subitens: ["Eventos Culturais", "Apoio a Artistas Locais"],
       mes: "Março",
     },
     {
-      id: 7,
+      id: 10,
       categoria: "Desporto",
       valor: 4000,
       subitens: ["Manutenção de Instalações Esportivas", "Apoio a Atletas"],
       mes: "Abril",
     },
     {
-      id: 8,
+      id: 11,
       categoria: "Meio Ambiente",
       valor: 6000,
       subitens: ["Campanhas de Sustentabilidade", "Reflorestamento"],
       mes: "Maio",
     },
     {
-      id: 9,
+      id: 12,
       categoria: "Turismo",
       valor: 4500,
       subitens: ["Promoção Turística", "Manutenção de Pontos Turísticos"],
       mes: "Junho",
     },
     {
-      id: 10,
+      id: 13,
       categoria: "Finanças",
       valor: 7000,
       subitens: ["Despesas Administrativas", "Treinamento de Funcionários"],
       mes: "Julho",
     },
     {
-      id: 11,
+      id: 14,
       categoria: "Transporte",
       valor: 5500,
       subitens: ["Manutenção de Transporte Público", "Melhorias em Rodovias"],
       mes: "Agosto",
     },
-    // Excluí dezembro, conforme solicitado
-
-    // Exemplos adicionais para cada mês
     {
-      id: 12,
+      id: 15,
       categoria: "Educação",
       valor: 5500,
       subitens: ["Cursos Online", "Aquisição de Livros"],
       mes: "Janeiro",
     },
     {
-      id: 13,
+      id: 16,
       categoria: "Saúde",
       valor: 7200,
       subitens: ["Vacinação", "Campanhas de Prevenção"],
       mes: "Fevereiro",
     },
     {
-      id: 14,
+      id: 17,
       categoria: "Infraestrutura",
       valor: 11000,
       subitens: ["Ampliação de Parques", "Iluminação Pública"],
       mes: "Março",
     },
     {
-      id: 15,
+      id: 18,
       categoria: "Segurança Pública",
       valor: 7800,
       subitens: ["Treinamento de Bombeiros", "Equipamentos de Segurança"],
       mes: "Abril",
     },
     {
-      id: 16,
+      id: 19,
       categoria: "Assistência Social",
       valor: 6200,
       subitens: ["Apoio a Moradores de Rua", "Cestas Básicas"],
       mes: "Maio",
     },
     {
-      id: 17,
+      id: 20,
       categoria: "Cultura",
       valor: 3200,
       subitens: ["Exposições Artísticas", "Patrocínio a Eventos Culturais"],
       mes: "Junho",
     },
     {
-      id: 18,
+      id: 21,
       categoria: "Desporto",
       valor: 4200,
       subitens: ["Patrocínio a Clubes Locais", "Eventos Esportivos"],
       mes: "Julho",
     },
     {
-      id: 19,
+      id: 22,
       categoria: "Meio Ambiente",
       valor: 5800,
       subitens: ["Coleta Seletiva", "Proteção de Áreas Verdes"],
       mes: "Agosto",
     },
-    // Despesas para os meses em falta
     {
-      id: 21,
+      id: 23,
       categoria: "Educação",
       valor: 5200,
       subitens: ["Cursos de Capacitação", "Compra de Equipamentos"],
       mes: "Setembro",
     },
     {
-      id: 20,
+      id: 24,
       categoria: "Saúde",
       valor: 7800,
       subitens: ["Campanhas de Vacinação", "Aquisição de Medicamentos"],
       mes: "Outubro",
     },
     {
-      id: 22,
+      id: 25,
       categoria: "Infraestrutura",
       valor: 11000,
       subitens: ["Reparo de Pontes", "Construção de Ciclovias"],
       mes: "Novembro",
     },
     {
-      id: 23,
+      id: 26,
       categoria: "Segurança Pública",
       valor: 7200,
       subitens: ["Equipamentos de Proteção", "Treinamento de Agentes"],
       mes: "Setembro",
     },
     {
-      id: 24,
+      id: 27,
       categoria: "Assistência Social",
       valor: 6400,
       subitens: ["Programas de Apoio a Idosos", "Atendimento Psicossocial"],
       mes: "Outubro",
     },
     {
-      id: 25,
+      id: 28,
       categoria: "Cultura",
       valor: 3500,
       subitens: ["Festivais de Arte", "Apoio a Grupos Culturais"],
       mes: "Novembro",
     },
     {
-      id: 26,
+      id: 29,
       categoria: "Assistência Social",
       valor: 8500,
       subitens: ["Salários de Professores", "Material Didático"],
       mes: "Janeiro",
     },
     {
-      id: 27,
+      id: 30,
       categoria: "Cultura",
       valor: 6500,
       subitens: ["Salários de Professores", "Material Didático"],
@@ -354,22 +350,23 @@ const Contas: React.FC = () => {
   };
 
   return (
-    <IonPage >
-    <IonHeader class="ion-no-border">
-     <IonToolbar>
-       <IonButtons  slot="start">
-         <IonMenuButton color="dark" />
-       </IonButtons>
+    <IonPage>
+      <IonHeader class="ion-no-border">
+        <IonToolbar>
+          <IonButtons slot="start">
+            <IonMenuButton color="dark" />
+          </IonButtons>
+        </IonToolbar>
+      </IonHeader>
 
-     </IonToolbar>
-   </IonHeader>
-
-   <IonContent fullscreen className="ion-padding">
-   <IonHeader class="ion-no-border" >
-       <IonToolbar>
-       <IonTitle style={{marginLeft:'-12px' }} size="large"><strong>Despesas</strong></IonTitle>
-       </IonToolbar>
-   </IonHeader>
+      <IonContent fullscreen className="ion-padding">
+        <IonHeader class="ion-no-border">
+          <IonToolbar>
+            <IonTitle style={{ marginLeft: "-12px" }} size="large">
+              <strong>Despesas</strong>
+            </IonTitle>
+          </IonToolbar>
+        </IonHeader>
         <div style={{ height: "50vh" }}>
           <Bar
             options={{
@@ -380,24 +377,22 @@ const Contas: React.FC = () => {
           />
         </div>
         <IonList>
-        <IonItem>
-  <IonLabel>Mês:</IonLabel>
-  <IonSelect
-    value={selectedMonth}
-    placeholder="Selecione um mês"
-    onIonChange={(e) => setSelectedMonth(e.detail.value)}
-    // Add the "label" property with the label text
-    label="Mês"
-  >
-    {todosOsMeses.map((mes) => (
-      <IonSelectOption key={mes} value={mes}>
-        {mes}
-      </IonSelectOption>
-    ))}
-  </IonSelect>
-</IonItem>
-
-
+          <IonItem>
+            <IonLabel>Mês:</IonLabel>
+            <IonSelect
+              value={selectedMonth}
+              placeholder="Selecione um mês"
+              onIonChange={(e) => setSelectedMonth(e.detail.value)}
+              // Add the "label" property with the label text
+              label="Mês"
+            >
+              {todosOsMeses.map((mes) => (
+                <IonSelectOption key={mes} value={mes}>
+                  {mes}
+                </IonSelectOption>
+              ))}
+            </IonSelect>
+          </IonItem>
           {despesasFiltradas.map((despesa) => (
             <IonCard key={despesa.id}>
               <IonCardContent>

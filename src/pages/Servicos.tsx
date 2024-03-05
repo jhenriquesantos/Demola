@@ -30,13 +30,12 @@ import Zoom from "react-medium-image-zoom";
 import "react-medium-image-zoom/dist/styles.css";
 import { car, medical, sunny } from "ionicons/icons";
 import { motion } from "framer-motion";
+import sun from "../assets/sun.png";
 
 const Servicos: React.FC = () => {
   const [activeSegment, setActiveSegment] = useState("weather"); // Initialize the active segment
   const [weather, setWeather] = useState<any>(null);
   const [forecast, setForecast] = useState<any>(null);
-
-  
 
   const parkingData = [
     { name: "Campo da Agonia", spaces: 150, occupied: 20 },
@@ -361,106 +360,128 @@ const Servicos: React.FC = () => {
                 damping: 40,
               }}
             >
-              <IonGrid>
-                <IonRow>
-                  <IonCol size="12">
-                    {/* Primeiro card */}
-                    <IonCard
-                      style={{ margin: "0", width: "100%", marginTop: "20px" }}
-                    >
-                      <IonCardHeader>
-                        <IonCardTitle>Previsão Meteorológica</IonCardTitle>
-                      </IonCardHeader>
-                      <IonCardContent>
-                        {weather && (
-                          <IonList lines="none">
-                            <IonItem>
-                              <IonLabel>Temperatura:</IonLabel>
-                              <IonGrid className="ion-text-end">
-                                <IonRow>
-                                  <IonCol>
-                                    <IonLabel>
-                                      {Math.round(weather.main.temp)}°C
-                                    </IonLabel>
-                                  </IonCol>
-                                </IonRow>
-                              </IonGrid>
-                            </IonItem>
+              <IonCard className="maincard">
+                <IonGrid>
+                  <IonRow>
+                    <IonCol size="12">
+                      {/* Primeiro card */}
+                      <IonCard
+                        style={{
+                          margin: "0",
+                          width: "100%",
+                          marginTop: "0px",
+                        }}
+                      >
+                        <IonRow>
+                          <IonCol size="9">
+                            <IonCardHeader>
+                              <IonCardTitle>
+                                Previsão Meteorológica
+                              </IonCardTitle>
+                            </IonCardHeader>
+                          </IonCol>
+                          <IonCol size="3">
+                            <img src={sun} className="suncss" alt="Imagem" />
+                          </IonCol>
+                        </IonRow>
 
-                            <IonItem>
-                              <IonLabel>Humidade:</IonLabel>
-                              <IonGrid className="ion-text-end">
-                                <IonRow>
-                                  <IonCol>
-                                    <IonLabel>
-                                      {weather.main.humidity}%
-                                    </IonLabel>
-                                  </IonCol>
-                                </IonRow>
-                              </IonGrid>
-                            </IonItem>
-                            <IonItem>
-                              <IonLabel>Condição:</IonLabel>
-                              <IonGrid className="ion-text-end">
-                                <IonRow>
-                                  <IonCol>
-                                    <IonLabel>
-                                      {translateWeatherDescription(
-                                        weather.weather[0].description
-                                      )}
-                                    </IonLabel>
-                                  </IonCol>
-                                </IonRow>
-                              </IonGrid>
-                            </IonItem>
-                          </IonList>
-                        )}
-                      </IonCardContent>
-                    </IonCard>
-                  </IonCol>
-                </IonRow>
-                <IonRow>
-                  <IonCol size="12">
-                    <IonCard
-                      style={{ margin: "0", width: "100%", marginTop: "20px" }}
-                    >
-                      <IonCardHeader>
-                        <IonCardTitle>Próximos dias</IonCardTitle>
-                      </IonCardHeader>
-                      <IonCardContent>
-                        <IonList lines="none" className="bg-transparent">
-                          {dailyTemperatures &&
-                            Object.keys(dailyTemperatures).map(
-                              (dateKey, index) => {
-                                const { min, max } = dailyTemperatures[dateKey];
+                        <IonCardContent>
+                          {weather && (
+                            <IonList lines="none">
+                              <IonItem>
+                                <IonLabel>Temperatura:</IonLabel>
+                                <IonGrid className="ion-text-end">
+                                  <IonRow>
+                                    <IonCol>
+                                      <IonLabel>
+                                        {Math.round(weather.main.temp)}°C
+                                      </IonLabel>
+                                    </IonCol>
+                                  </IonRow>
+                                </IonGrid>
+                              </IonItem>
 
-                                return (
-                                  <IonItem
-                                    key={dateKey}
-                                    style={{ margin: "0", padding: "0" }}
-                                  >
-                                    <IonLabel>{dateKey}</IonLabel>
-                                    <IonLabel className="ion-text-right">
-                                      {Math.round(min)}°C - {Math.round(max)}°C
-                                    </IonLabel>
-                                    <IonThumbnail slot="start">
-                                      <img
-                                        alt="Weather Icon"
-                                        src={getWeatherIconUrl(
-                                          dailyIcons[dateKey]
+                              <IonItem>
+                                <IonLabel>Humidade:</IonLabel>
+                                <IonGrid className="ion-text-end">
+                                  <IonRow>
+                                    <IonCol>
+                                      <IonLabel>
+                                        {weather.main.humidity}%
+                                      </IonLabel>
+                                    </IonCol>
+                                  </IonRow>
+                                </IonGrid>
+                              </IonItem>
+                              <IonItem>
+                                <IonLabel>Condição:</IonLabel>
+                                <IonGrid className="ion-text-end">
+                                  <IonRow>
+                                    <IonCol>
+                                      <IonLabel>
+                                        {translateWeatherDescription(
+                                          weather.weather[0].description
                                         )}
-                                      />
-                                    </IonThumbnail>
-                                  </IonItem>
-                                );
-                              }
-                            )}
-                        </IonList>
-                      </IonCardContent>
-                    </IonCard>
-                  </IonCol>
-                </IonRow>
-              </IonGrid>
+                                      </IonLabel>
+                                    </IonCol>
+                                  </IonRow>
+                                </IonGrid>
+                              </IonItem>
+                            </IonList>
+                          )}
+                        </IonCardContent>
+                      </IonCard>
+                    </IonCol>
+                  </IonRow>
+                  <IonRow>
+                    <IonCol size="12">
+                      <IonCard
+                        style={{
+                          margin: "0",
+                          width: "100%",
+                          marginTop: "20px",
+                        }}
+                      >
+                        <IonCardHeader>
+                          <IonCardTitle>Próximos dias</IonCardTitle>
+                        </IonCardHeader>
+                        <IonCardContent>
+                          <IonList lines="none" className="bg-transparent">
+                            {dailyTemperatures &&
+                              Object.keys(dailyTemperatures).map(
+                                (dateKey, index) => {
+                                  const { min, max } =
+                                    dailyTemperatures[dateKey];
+
+                                  return (
+                                    <IonItem
+                                      key={dateKey}
+                                      style={{ margin: "0", padding: "0" }}
+                                    >
+                                      <IonLabel>{dateKey}</IonLabel>
+                                      <IonLabel className="ion-text-right">
+                                        {Math.round(min)}°C - {Math.round(max)}
+                                        °C
+                                      </IonLabel>
+                                      <IonThumbnail slot="start">
+                                        <img
+                                          alt="Weather Icon"
+                                          src={getWeatherIconUrl(
+                                            dailyIcons[dateKey]
+                                          )}
+                                        />
+                                      </IonThumbnail>
+                                    </IonItem>
+                                  );
+                                }
+                              )}
+                          </IonList>
+                        </IonCardContent>
+                      </IonCard>
+                    </IonCol>
+                  </IonRow>
+                </IonGrid>
+              </IonCard>
             </motion.div>
           )}
         </IonContent>
