@@ -25,7 +25,8 @@ import "firebase/auth";
 import {
   IonButtons,
   IonCard,
-  IonCol,IonAlert,
+  IonCol,
+  IonAlert,
   IonGrid,
   IonRow,
   IonContent,
@@ -98,13 +99,14 @@ const Login: React.FC = (props) => {
   const [rememberCredentials, setRememberCredentials] = useState(false);
   const [formIsValid, setFormIsValid] = useState(false);
   const [showAlert, setShowAlert] = useState(false); // State para mostrar ou ocultar o alerta
-  const [showAlertLoginBemsucedido, setshowAlertLoginBemsucedido] = useState(false); // State para mostrar ou ocultar o alerta
+  const [showAlertLoginBemsucedido, setshowAlertLoginBemsucedido] =
+    useState(false); // State para mostrar ou ocultar o alerta
   const [alertMessage, setAlertMessage] = useState(""); // Mensagem a ser exibida no alerta
   const ctx = useContext(AuthContext);
   useEffect(() => {
     const rememberedEmail = localStorage.getItem("email");
     const rememberedPassword = localStorage.getItem("password");
-  
+
     if (rememberedEmail && rememberedPassword) {
       dispatchEmail({ type: "USER_INPUT", val: rememberedEmail });
       dispatchPass({ type: "USER_INPUT", val: rememberedPassword });
@@ -164,27 +166,27 @@ const Login: React.FC = (props) => {
   const history = useHistory();
   const submitHandler = async (event: FormEvent) => {
     event.preventDefault();
-  
+
     try {
       const response = await signInWithEmailAndPassword(
         auth,
         emailState.value,
         passState.value
       );
-  
+
       // Check if login was successful
       if (response.user) {
         console.log("Login successful. Logging in...");
         ctx.onLogin(emailState.value, passState.value);
-  
+
         // Salvar credenciais se a caixa de seleção estiver marcada
         if (rememberCredentials) {
           localStorage.setItem("email", emailState.value);
           localStorage.setItem("password", passState.value);
         }
-  
+
         setshowAlertLoginBemsucedido(true);
-        
+
         // Redirecionar para a página de índice após 1 segundo
         setTimeout(() => {
           setshowAlertLoginBemsucedido(false);
@@ -209,7 +211,7 @@ const Login: React.FC = (props) => {
     <IonPage>
       <IonContent
         fullscreen
-        className={`${style.customBackground} ion-text-center ion-align-items-center`}
+        className={`${style.customBackground} ion-align-items-center`}
         scrollEvents={true}
       >
         <div className="ion-padding">
@@ -243,20 +245,32 @@ const Login: React.FC = (props) => {
                       onChange={passwordChangeHandler}
                       onBlur={validatePasswordHandler}
                     />
-                  <p style={{ marginTop: '-12px', fontSize: 'smaller', textAlign: 'center', alignItems: 'flex-start' }}>Não te lembras da tua palavra-passe?</p>
+                    <p
+                      style={{
+                        marginTop: "-12px",
+                        fontSize: "smaller",
+                        textAlign: "center",
+                        alignItems: "flex-start",
+                      }}
+                    >
+                      Não te lembras da tua palavra-passe?
+                    </p>
 
-
-                  
-                  <div style={{marginTop:'20px'}} className={style.rememberCheckbox}>
+                    <div
+                      style={{ marginTop: "20px" }}
+                      className={style.rememberCheckbox}
+                    >
                       <label htmlFor="remember">Lembrar:</label>
-                      <input 
-                          type="checkbox"
-                          id="remember"
-                          checked={rememberCredentials}
-                          onChange={(e) => setRememberCredentials(e.target.checked)}
-                        />
+                      <input
+                        type="checkbox"
+                        id="remember"
+                        checked={rememberCredentials}
+                        onChange={(e) =>
+                          setRememberCredentials(e.target.checked)
+                        }
+                      />
                     </div>
-                  
+
                     <div className={style.actions}>
                       <Button type="submit" className={style.btn}>
                         Login
@@ -264,9 +278,7 @@ const Login: React.FC = (props) => {
                       <Button className={style.btn} onClick={handleButtonClick}>
                         Registar
                       </Button>
-                    
                     </div>
-                    
                   </form>
                 </IonCard>
               </IonCol>
@@ -274,20 +286,18 @@ const Login: React.FC = (props) => {
           </IonGrid>
         </div>
         <IonAlert
-        isOpen={showAlert}
-        onDidDismiss={() => setShowAlert(false)}
-        header="Aviso"
-        message="Email ou palavra-passe incorreta"
-      
-        buttons={['OK']}
-      />
-      <IonAlert
-        isOpen={showAlertLoginBemsucedido}
-        onDidDismiss={() => setshowAlertLoginBemsucedido(false)}
-        header="Sucesso"
-        message="Login bem sucedido"
-              
-      />
+          isOpen={showAlert}
+          onDidDismiss={() => setShowAlert(false)}
+          header="Aviso"
+          message="Email ou palavra-passe incorreta"
+          buttons={["OK"]}
+        />
+        <IonAlert
+          isOpen={showAlertLoginBemsucedido}
+          onDidDismiss={() => setshowAlertLoginBemsucedido(false)}
+          header="Sucesso"
+          message="Login bem sucedido"
+        />
       </IonContent>
     </IonPage>
   );

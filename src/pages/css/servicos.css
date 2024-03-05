@@ -29,6 +29,15 @@ ion-card-subtitle {
   margin-left: 5px;
 }
 
+.suncss {
+  width: 7rem;
+  position: absolute;
+  top: 0;
+  right: 0;
+  /* Optional: Use transform to adjust the position for better control */
+  transform: translate(-0%, 0);
+}
+
 .motion {
   width: 95%;
   background-color: #ededed;
