@@ -29,7 +29,7 @@ import {
   folderSharp,
   chatbubblesSharp,
   calendarSharp,
-  peopleSharp,
+  peopleSharp,clipboardSharp,
   carSharp,
   barChartSharp,
   logOutSharp,
@@ -78,6 +78,7 @@ const appPages: (AppPage & { items: AppPage[] })[] = [
         iosIcon: barChartSharp,
         mdIcon: barChartSharp,
       },
+     
     ],
   },
   {
@@ -94,6 +95,12 @@ const appPages: (AppPage & { items: AppPage[] })[] = [
         url: "/Chat",
         iosIcon: chatbubblesSharp,
         mdIcon: chatbubblesSharp,
+      },
+      {
+        title: "Inquéritos",
+        url: "/Inqueritos",
+        iosIcon: clipboardSharp,
+        mdIcon: clipboardSharp,
       },
     ],
   },

@@ -1,32 +1,32 @@
 import React, { useState, useEffect } from "react";
 import {
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonMenuButton,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-  IonCard,
-  IonCardHeader,
-  IonCardTitle,
-  IonCardSubtitle,
-  IonList,
-  IonItem,
-  IonGrid,IonIcon,
-  IonRow,
-  IonCol,
-  IonLabel,
-  IonInput,
-  IonButton,
-  IonCardContent,
-  IonChip,
+IonButtons,
+IonContent,
+IonHeader,
+IonMenuButton,
+IonPage,
+IonTitle,
+IonToolbar,
+IonCard,
+IonCardHeader,
+IonCardTitle,
+IonCardSubtitle,IonModal,
+IonList,
+IonItem,
+IonGrid,IonIcon,
+IonRow,
+IonCol,
+IonLabel,
+IonInput,
+IonButton,
+IonCardContent,
+IonChip,
 } from "@ionic/react";
 import "./css/informacao.css";
 import {
-  heart,thumbsUp,thumbsDown,shareOutline,bookmark,bookmarkOutline,chevronDown,chevronUp,person,home,search,trash,notificationsOff,
-  notifications } from
-  'ionicons/icons';
+heart,thumbsUp,thumbsDown,shareOutline,bookmark,bookmarkOutline,chevronDown,chevronUp,person,home,search,trash,notificationsOff,
+notifications } from
+'ionicons/icons';
 import letter from "../assets/undraw_confidential_letter_w6ux.svg";
 import viana from "../assets/10916.png";
 import "./css/toolbar.css";
@@ -39,268 +39,371 @@ import { query, orderBy, limit } from 'firebase/firestore';
 
 Modal.setAppElement('#root');
 interface Category {
-  id: number;
-  title: string;
-  content: string;
+id: number;
+title: string;
+content: string;
 }
 interface ExecutivoMember {
-  id: string;
-  nome: string;
-  areas: string;
-  email: string;
-  funcao: string;
-  partido: string;
-  imagem: string;
+id: string;
+nome: string;
+areas: string;
+email: string;
+funcao: string;
+partido: string;
+imagem: string;
+}
+interface Reuniao {
+id: string;
+assunto: string;
+resolucao: string;
+
 }
 
 const Informacao: React.FC = () => {
-  const [isInformacaoExpanded, setisInformacaoExpanded] = useState(false);
-  const [isReuniaoExpanded, setisReuniaoExpanded] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+const [isInformacaoExpanded, setisInformacaoExpanded] = useState(false);
+const [isReuniaoExpanded, setisReuniaoExpanded] = useState(false);
+const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [modalIsOpen, setModalIsOpen] = useState(false);
   const [Executivo, setExecutivo] = useState<ExecutivoMember[]>([]);
-  
-  const fetchExecutivo = async () => {
-    try {
-      const db = getFirestore(app);
-      const newsCollection = collection(db, "Executivo");
-      const querySnapshot = await getDocs(newsCollection);
-      
-      const newsExecutivo: ExecutivoMember[] = querySnapshot.docs.map((doc) => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          nome: data.nome || "",
-          areas: data.areas || "",
-          imagem: data.imagem || "",
-          email: data.email || "",
-          funcao: data.funcao || "",
-          partido: data.partido || "",
-        };
-      });
-      
-      // Reordena a lista de membros do executivo
-      const orderedExecutivo = reorderExecutivo(newsExecutivo);
-      // Atualiza o estado com a lista reordenada
-      setExecutivo(orderedExecutivo);
-      
-    } catch (error) {
-      console.error("Erro ao buscar dados:", error);
-    }
-  };
+    const [reunioesJaneiro, setReunioesJaneiro] = useState<Reuniao[]>([]);
+      const [mesesDisponiveis, setMesesDisponiveis] = useState<string[]>([]);
+        const order = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro",
+        "Outubro", "Novembro", "Dezembro"];
+        const [modalIsOpen2, setModalIsOpen2] = useState(false);
 
-  useEffect(() => {
-    fetchExecutivo();
-  }, []); 
-  
-  const reorderExecutivo = (executivoArray: ExecutivoMember[]) => {
-    // Filtra o membro com a função "Presidente da Câmara"
-    const presidente = executivoArray.find(member => member.funcao === "Presidente da Câmara");
-  
-    // Filtra o membro com a função "Vice-presidente"
-    const vicepresidente = executivoArray.find(member => member.funcao.toLowerCase().includes("Vice-presidente"));
-  
-    // Filtra os membros que não são "Presidente da Câmara" ou "Vice-presidente"
-    const outrosMembros = executivoArray.filter(member => member.funcao !== "Presidente da Câmara" && member.funcao !== "Vice-presidente");
-  
-    // Constrói a lista de membros reordenada
-    let orderedExecutivo: ExecutivoMember[] = [];
-    
-    if (presidente) {
-      orderedExecutivo.push(presidente);
-    }
-    
-    if (vicepresidente) {
-      orderedExecutivo.push(vicepresidente);
-    }
-    
-    orderedExecutivo = orderedExecutivo.concat(outrosMembros);
-  
-    return orderedExecutivo;
-  };
-  
+        const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
+          const [reunioesDoMes, setReunioesDoMes] = useState<Reuniao[]>([]);
+            const initialReuniaoState: Reuniao | null = null;
+            const [selectedReuniao, setSelectedReuniao] = useState<Reuniao | null>(initialReuniaoState);
 
-  
-  const handleSelectCategory = (index: number) => {
-    setSelectedCategory(index);
-  };
+              const fetchExecutivo = async () => {
+              try {
+              const db = getFirestore(app);
+              const newsCollection = collection(db, "Executivo");
+              const querySnapshot = await getDocs(newsCollection);
 
-  const exemplosDeCategorias: Category[] = [
-    {
-      id: 1,
-      title: "Executivo",
-      content: "Detalhes sobre o Poder Executivo e suas funções.",
-    },
-  ];
-  const customStyles = {
- 
-    content: {
-      border: 'none', // Remover a borda
-      padding: '0',   // Remover o preenchimento interno
-      boxShadow: 'none !important', // Remover a sombra usando !important para garantir precedência
-    },
-  };
-  return (
-    <IonPage >
-       <IonHeader class="ion-no-border">
-        <IonToolbar>
-          <IonButtons  slot="start">
-            <IonMenuButton color="dark" />
-          </IonButtons>
+              const newsExecutivo: ExecutivoMember[] = querySnapshot.docs.map((doc) => {
+              const data = doc.data();
+              return {
+              id: doc.id,
+              nome: data.nome || "",
+              areas: data.areas || "",
+              imagem: data.imagem || "",
+              email: data.email || "",
+              funcao: data.funcao || "",
+              partido: data.partido || "",
+              };
+              });
 
-        </IonToolbar>
-      </IonHeader>
+              // Reordena a lista de membros do executivo
+              const orderedExecutivo = reorderExecutivo(newsExecutivo);
+              // Atualiza o estado com a lista reordenada
+              setExecutivo(orderedExecutivo);
 
-      <IonContent fullscreen className="ion-padding">
-      <IonHeader class="ion-no-border" >
-          <IonToolbar>
-          <IonTitle style={{marginLeft:'-17px'}} size="large"><strong>Governo local</strong></IonTitle>
-          </IonToolbar>
-      </IonHeader>
+              } catch (error) {
+              console.error("Erro ao buscar dados:", error);
+              }
+              };
 
-     
-        <div className="ion-padding">
-          <img
-            src={letter}
-            className="image"
-            onClick={() => setModalIsOpen(true)}
-          />
+              useEffect(() => {
+              fetchExecutivo();
+              }, []);
 
-          <p className="title" style={{ textAlign: "center" }}>
-            Carta para os cidadãos
-          </p>
-        </div>
 
-        <Modal
-          isOpen={modalIsOpen}
-          onRequestClose={() => setModalIsOpen(false)}
-          style={customStyles}
-        >
-          <motion.div
-            className="motion2"
-            initial={{ y: 0, scale: 0, rotate: 180 }}
-            animate={{
+
+
+
+
+              const fetchMesesDisponiveis = async () => {
+              try {
+              const db = getFirestore(app);
+              const reunioesCollection = collection(db, "ReunioesCamara");
+              const querySnapshot = await getDocs(reunioesCollection);
+
+              const meses = querySnapshot.docs.map((doc) => doc.id);
+
+              console.log(meses); // Verifique os meses recuperados
+              setMesesDisponiveis(meses);
+              } catch (error) {
+              console.error("Erro ao buscar meses disponíveis:", error);
+              }
+              };
+
+              useEffect(() => {
+              // Buscar os meses disponíveis
+              fetchMesesDisponiveis();
+              }, []);
+
+              const fetchReunioesDoMes = async (mes: string) => {
+              try {
+              const db = getFirestore(app);
+              const reunioesCollection = collection(db, "ReunioesCamara", mes, "Reuniao");
+              const querySnapshot = await getDocs(reunioesCollection);
+
+              const reunioes = querySnapshot.docs.map((doc) => {
+              const data = doc.data();
+              return {
+              id: doc.id,
+              assunto: data.Assunto || "",
+              resolucao: data.Resolucao || "",
+              };
+              });
+
+              setReunioesDoMes(reunioes);
+              setSelectedMonth(mes);
+
+              // Se houver reuniões para este mês, selecione a primeira reunião
+              if (reunioes.length > 0) {
+              setSelectedReuniao(reunioes[0]);
+              } else {
+              setSelectedReuniao(null);
+              }
+
+              console.log(reunioes);
+              } catch (error) {
+              console.error(`Erro ao buscar reuniões do mês ${mes}:`, error);
+              }
+              };
+
+              const handleMonthClick = (mes: string) => {
+              fetchReunioesDoMes(mes);
+              };
+
+
+              const handleReuniaoClick = (reuniao: Reuniao) => {
+              setSelectedReuniao(reuniao);
+              };
+
+              const reorderExecutivo = (executivoArray: ExecutivoMember[]) => {
+              // Filtra o membro com a função "Presidente da Câmara"
+              const presidente = executivoArray.find(member => member.funcao === "Presidente da Câmara");
+
+              // Filtra o membro com a função "Vice-presidente"
+              const vicepresidente = executivoArray.find(member =>
+              member.funcao.toLowerCase().includes("Vice-presidente"));
+
+              // Filtra os membros que não são "Presidente da Câmara" ou "Vice-presidente"
+              const outrosMembros = executivoArray.filter(member => member.funcao !== "Presidente da Câmara" &&
+              member.funcao !== "Vice-presidente");
+
+              // Constrói a lista de membros reordenada
+              let orderedExecutivo: ExecutivoMember[] = [];
+
+              if (presidente) {
+              orderedExecutivo.push(presidente);
+              }
+
+              if (vicepresidente) {
+              orderedExecutivo.push(vicepresidente);
+              }
+
+              orderedExecutivo = orderedExecutivo.concat(outrosMembros);
+
+              return orderedExecutivo;
+              };
+
+
+
+              const handleSelectCategory = (index: number) => {
+              setSelectedCategory(index);
+              };
+
+              const exemplosDeCategorias: Category[] = [
+              {
+              id: 1,
+              title: "Executivo",
+              content: "Detalhes sobre o Poder Executivo e suas funções.",
+              },
+              ];
+              const customStyles = {
+
+              content: {
+              border: 'none', // Remover a borda
+              padding: '0', // Remover o preenchimento interno
+              boxShadow: 'none !important', // Remover a sombra usando !important para garantir precedência
+              },
+              };
+              return (
+              <IonPage>
+                <IonHeader class="ion-no-border">
+                  <IonToolbar>
+                    <IonButtons slot="start">
+                      <IonMenuButton color="dark" />
+                    </IonButtons>
+
+                  </IonToolbar>
+                </IonHeader>
+
+                <IonContent fullscreen className="ion-padding">
+                  <IonHeader class="ion-no-border">
+                    <IonToolbar>
+                      <IonTitle style={{marginLeft:'-17px'}} size="large"><strong>Governo local</strong></IonTitle>
+                    </IonToolbar>
+                  </IonHeader>
+
+
+                  <div className="ion-padding">
+                    <img src={letter} className="image" onClick={()=> setModalIsOpen(true)}
+                    />
+
+                    <p className="title" style={{ textAlign: "center" }}>
+                      Carta para os cidadãos
+                    </p>
+                  </div>
+
+                  <Modal isOpen={modalIsOpen} onRequestClose={()=> setModalIsOpen(false)}
+                    style={customStyles}
+                    >
+                    <motion.div className="motion2" initial={{ y: 0, scale: 0, rotate: 180 }} animate={{
               y: 0,
               scale: 1,
               rotate: 0,
-            }}
-            transition={{
+            }} transition={{
               type: "spring",
               stiffness: 160,
               damping: 20,
-            }}
-          >
-            <IonCard className="maincard">
-              <IonCardTitle style={{ textAlign: "center", top: 15 }}>
-                Presidência
-              </IonCardTitle>
-              <IonCardContent>
-                <img src={viana} className="imageV"></img>
-                <p>
-                  Caras e caros vianenses, caros visitantes, caros empresários
-                </p>
-                <p>
-                  Viana do Castelo é uma cidade que sabe acolher, conhecida pela
-                  hospitalidade que a carateriza. Seja para profissionais,
-                  visitantes, residentes ou turistas, este portal pretende ser
-                  mais um veículo de informação e interface entre o Município de
-                  Viana do Castelo e o mundo.
-                </p>
-                <p>
-                  Enquanto ferramenta de trabalho esperamos que encontre aqui
-                  toda a informação útil, como residente que fique a par do que
-                  a cidade e o concelho têm para oferecer para o dia a dia e
-                  que, enquanto turista chegue a Viana do Castelo e aqui
-                  encontre uma ferramenta para o guiar pelos nossos museus,
-                  pelas nossas paisagens e pelo nosso património.
-                </p>
-                <p>
-                  Este site é um espaço público, democrático e acessível a
-                  todos. Assim o queremos, tal como pautamos o nosso trabalho na
-                  Câmara Municipal.
-                </p>
-                <p>Sejam, pois, Bem-vindos a Viana do Castelo!</p>
-                <p>O Presidente da Câmara Luís Nobre</p>
-              </IonCardContent>
-              <IonButton
-                className="buttone"
-                onClick={() => setModalIsOpen(false)}
-              >
-                Retroceder
-              </IonButton>
-            </IonCard>
-          </motion.div>
-        </Modal>
-  
-        <IonCard style={{ marginTop: '50px' }}>
-  <IonCardHeader class="ion-no-border">
-    <IonRow
-      style={{ display: 'flex', alignItems: 'center', borderBottom: '2px solid #ccc', marginTop: '20px' }}
-      onClick={() => setisInformacaoExpanded(!isInformacaoExpanded)}>
-      <IonCardTitle style={{ marginBottom: '20px' }}>Executivo</IonCardTitle>
-      <div style={{ marginLeft: 'auto' }}>
-        <IonIcon icon={isInformacaoExpanded ? chevronUp : chevronDown} />
-      </div>
-    </IonRow>
-    {isInformacaoExpanded && (
-    <IonCardContent>
-    {Executivo.map((member, index) => (
-      <IonCard key={index}>
-        <div style={{ marginTop: '30px' }} className="ion-text-center ion-align-items-center">
-          <img src={member.imagem} className="shad" />
-        </div>
-        <IonCardHeader>
-          <IonCardTitle>{member.nome}</IonCardTitle>
-          <IonCardSubtitle>
-            <IonChip outline={true} className="partido">
-              {member.partido}
-            </IonChip>
-          </IonCardSubtitle>
-        </IonCardHeader>
-        <IonCardContent>
-          <IonGrid>
-            <IonRow>
-              <IonCol size="12">
-                <IonLabel>{member.funcao}</IonLabel>
-              </IonCol>
-            </IonRow>
-            <IonRow>
-              <IonCol size="12">
-                <IonLabel>
-                  <strong>Áreas Funcionais: </strong>
-                  {member.areas}
-                </IonLabel>
-              </IonCol>
-            </IonRow>
-            <IonRow>
-              <IonCol size="12">
-                <IonLabel>
-                  <strong>Email: </strong>
-                  {member.email}
-                </IonLabel>
-              </IonCol>
-            </IonRow>
-          </IonGrid>
-        </IonCardContent>
-      </IonCard>
-    ))}
-  </IonCardContent>
-  )}
-    <IonRow
-      style={{ display: 'flex', alignItems: 'center', borderBottom: '2px solid #ccc', marginTop: '20px' }}
-      onClick={() => setisReuniaoExpanded(!isReuniaoExpanded)}>
-      <IonCardTitle style={{ marginBottom: '20px' }}>Reuniões de Câmara</IonCardTitle>
-      <div style={{ marginLeft: 'auto' }}>
-        <IonIcon icon={isReuniaoExpanded ? chevronUp : chevronDown} />
-      </div>
-    </IonRow>
-  </IonCardHeader>
+            }}>
+                      <IonCard className="maincard">
+                        <IonCardTitle style={{ textAlign: "center", top: 15 }}>
+                          Presidência
+                        </IonCardTitle>
+                        <IonCardContent>
+                          <img src={viana} className="imageV"></img>
+                          <p>
+                            Caras e caros vianenses, caros visitantes, caros empresários
+                          </p>
+                          <p>
+                            Viana do Castelo é uma cidade que sabe acolher, conhecida pela
+                            hospitalidade que a carateriza. Seja para profissionais,
+                            visitantes, residentes ou turistas, este portal pretende ser
+                            mais um veículo de informação e interface entre o Município de
+                            Viana do Castelo e o mundo.
+                          </p>
+                          <p>
+                            Enquanto ferramenta de trabalho esperamos que encontre aqui
+                            toda a informação útil, como residente que fique a par do que
+                            a cidade e o concelho têm para oferecer para o dia a dia e
+                            que, enquanto turista chegue a Viana do Castelo e aqui
+                            encontre uma ferramenta para o guiar pelos nossos museus,
+                            pelas nossas paisagens e pelo nosso património.
+                          </p>
+                          <p>
+                            Este site é um espaço público, democrático e acessível a
+                            todos. Assim o queremos, tal como pautamos o nosso trabalho na
+                            Câmara Municipal.
+                          </p>
+                          <p>Sejam, pois, Bem-vindos a Viana do Castelo!</p>
+                          <p>O Presidente da Câmara Luís Nobre</p>
+                        </IonCardContent>
+                        <IonButton className="buttone" onClick={()=> setModalIsOpen(false)}
+                          >
+                          Retroceder
+                        </IonButton>
+                      </IonCard>
+                    </motion.div>
+                  </Modal>
 
-</IonCard>
-       
-      </IonContent>
-    </IonPage>
-  );
-};
+                  <IonCard style={{ marginTop: '50px' }}>
+                    <IonCardHeader class="ion-no-border">
+                      <IonRow
+                        style={{ display: 'flex', alignItems: 'center', borderBottom: '2px solid #ccc', marginTop: '20px' }}
+                        onClick={()=> setisInformacaoExpanded(!isInformacaoExpanded)}>
+                        <IonCardTitle style={{ marginBottom: '20px' }}>Executivo</IonCardTitle>
+                        <div style={{ marginLeft: 'auto' }}>
+                          <IonIcon icon={isInformacaoExpanded ? chevronUp : chevronDown} />
+                        </div>
+                      </IonRow>
+                      {isInformacaoExpanded && (
+                      <IonCardContent>
+                        {Executivo.map((member, index) => (
+                        <IonCard key={index}>
+                          <div style={{ marginTop: '30px' }} className="ion-text-center ion-align-items-center">
+                            <img src={member.imagem} className="shad" />
+                          </div>
+                          <IonCardHeader>
+                            <IonCardTitle>{member.nome}</IonCardTitle>
+                            <IonCardSubtitle>
+                              <IonChip outline={true} className="partido">
+                                {member.partido}
+                              </IonChip>
+                            </IonCardSubtitle>
+                          </IonCardHeader>
+                          <IonCardContent>
+                            <IonGrid>
+                              <IonRow>
+                                <IonCol size="12">
+                                  <IonLabel>{member.funcao}</IonLabel>
+                                </IonCol>
+                              </IonRow>
+                              <IonRow>
+                                <IonCol size="12">
+                                  <IonLabel>
+                                    <strong>Áreas Funcionais: </strong>
+                                    {member.areas}
+                                  </IonLabel>
+                                </IonCol>
+                              </IonRow>
+                              <IonRow>
+                                <IonCol size="12">
+                                  <IonLabel>
+                                    <strong>Email: </strong>
+                                    {member.email}
+                                  </IonLabel>
+                                </IonCol>
+                              </IonRow>
+                            </IonGrid>
+                          </IonCardContent>
+                        </IonCard>
+                        ))}
+                      </IonCardContent>
+                      )}
+                      <IonRow
+                        style={{ display: 'flex', alignItems: 'center', borderBottom: '2px solid #ccc', marginTop: '20px' }}
+                        onClick={()=> setisReuniaoExpanded(!isReuniaoExpanded)}>
+                        <IonCardTitle style={{ marginBottom: '20px' }}>Reuniões de Câmara</IonCardTitle>
+                        <div style={{ marginLeft: 'auto' }}>
+                          <IonIcon icon={isReuniaoExpanded ? chevronUp : chevronDown} />
+                        </div>
+                      </IonRow>
+                      {isReuniaoExpanded && (
+                      <IonCardContent>
+                        <IonList style={{ display: 'flex', flexDirection: 'column' }}>
+                          {order.map((mes) => (
+                          mesesDisponiveis.includes(mes) && (
+                          <IonButton key={mes} onClick={()=> handleMonthClick(mes)}>{mes}</IonButton>
+                          )
+                          ))}
+                        </IonList>
 
-export default Informacao;
+                        <IonModal isOpen={selectedMonth !==null} onDidDismiss={()=> setSelectedMonth(null)}>
+                          <IonHeader>
+                            <IonToolbar>
+                              <IonTitle>Detalhes da Reunião</IonTitle>
+                              <IonButtons slot="end">
+                                <IonButton onClick={()=> setSelectedMonth(null)}>Fechar</IonButton>
+                              </IonButtons>
+                            </IonToolbar>
+                          </IonHeader>
+                          <IonContent className="ion-padding">
+                            {reunioesDoMes.map((reuniao) => (
+                            <IonCard key={reuniao.id}>
+                              <IonCardContent>
+                                <p><strong>Assunto:</strong> {reuniao.assunto}</p>
+                                <p><strong>Resolução:</strong> {reuniao.resolucao}</p>
+                              </IonCardContent>
+                            </IonCard>
+                            ))}
+                          </IonContent>
+                        </IonModal>
+                      </IonCardContent>
+
+                      )}
+                    </IonCardHeader>
+
+                  </IonCard>
+
+                </IonContent>
+              </IonPage>
+              );
+              };
+              export default Informacao;
