@@ -20,5 +20,9 @@
   display: block; /* Ensures the image is treated as a block element */
   margin-left: auto; /* Auto margin for horizontal centering */
   margin-right: auto; /* Auto margin for horizontal centering */
-  margin-top: 12px;
+}
+
+.inqButtons {
+  font-size: 26px;
+  font-weight: bold;
 }

@@ -15,30 +15,41 @@ import {
   IonAlert,
   IonRadioGroup,
   IonRadio,
+  IonIcon,
 } from "@ionic/react";
 import "./css/inqueritos.css";
 import questions from "../assets/undraw_questions_re_1fy7.svg";
+import {
+  airplane,
+  business,
+  businessOutline,
+  clipboardOutline,
+} from "ionicons/icons";
 
 // Define seus inquéritos e suas perguntas aqui
 const inqueritos = [
   {
     id: 1,
-    nome: "Ginásio ao Ar Livre",
+    nome: "Plano de Desenvolvimento Urbano",
+    icon: businessOutline,
     perguntas: [
-      "Utilizaria um ginásio ao ar livre caso existisse um perto de si?",
-      "Que tipo de exercício prefere?",
+      "Qual é a sua prioridade para o desenvolvimento urbano da cidade nos próximos cinco anos?",
     ],
-    respostas1: ["Sim", "Não"],
-    respostas2: ["Cardio", "Força"],
+    respostas1: [
+      "Expansão de áreas residenciais",
+      "Preservação de espaços verdes",
+      "Melhorias na infraestrutura",
+    ],
+    respostas2: [],
   },
   {
     id: 2,
-    nome: "Rastreios Gratuitos",
+    nome: "Orçamento Participativo",
+    icon: clipboardOutline,
     perguntas: [
-      "Participaria de rastreios gratuitos?",
-      "Em que tipo de rastreio estaria interessado?",
+      "Se você pudesse alocar uma parte do orçamento municipal, escolha a opção que melhor representa sua preferência?",
     ],
-    respostas1: ["Sim", "Não"],
+    respostas1: ["Educação", "Saúde", "Infraestrutura", "Cultura"],
     respostas2: ["Rastreio visual", "Rastreio auditivo"],
   },
 ];
@@ -85,62 +96,92 @@ const Inqueritos: React.FC = () => {
     return (
       <IonPage>
         <IonHeader class="ion-no-border">
-          <IonToolbar color="primary">
+          <IonToolbar>
             <IonButtons slot="start">
               <IonBackButton defaultHref="/" />
             </IonButtons>
-            <IonTitle>{inqueritos[inqueritoSelecionado].nome}</IonTitle>
           </IonToolbar>
-        </IonHeader >
+        </IonHeader>
+
         <IonContent className="ion-padding">
+          <IonHeader class="ion-no-border">
+            <IonToolbar>
+              <IonTitle
+                style={{
+                  marginLeft: "-12px",
+                  marginBottom: "20px",
+                  whiteSpace: "normal",
+                  lineHeight: 1.4,
+                  display: "block",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+                size="large"
+              >
+                <strong>{inqueritos[inqueritoSelecionado].nome}</strong>
+              </IonTitle>
+            </IonToolbar>
+          </IonHeader>
           <IonList>
             {inqueritos[inqueritoSelecionado].perguntas.map(
               (pergunta, perguntaIndex) => (
-                <IonItem key={perguntaIndex}>
+                <div key={perguntaIndex}>
                   <IonLabel
                     style={{
                       width: "50%",
                       whiteSpace: "normal",
                       lineHeight: 1.4,
+                      fontSize: "20px",
                     }}
                   >
                     {pergunta}
                   </IonLabel>
-                  <IonRadioGroup
-                    style={{ width: "50%", whiteSpace: "normal" }}
-                    value={respostas[perguntaIndex]}
-                    onIonChange={(e) =>
-                      handleRespostaChange(perguntaIndex, e.detail.value)
-                    }
-                  >
-                    {perguntaIndex == 0 &&
-                      inqueritos[inqueritoSelecionado].respostas1.map(
-                        (resposta, respostaID) => (
-                          <IonItem key={respostaID}>
-                            <IonLabel style={{ whiteSpace: "normal" }}>
-                              {resposta}
-                            </IonLabel>
-                            <IonRadio slot="start" value={resposta} />
-                          </IonItem>
-                        )
-                      )}
-                    {perguntaIndex == 1 &&
-                      inqueritos[inqueritoSelecionado].respostas2.map(
-                        (resposta, respostaID) => (
-                          <IonItem key={respostaID}>
-                            <IonLabel style={{ whiteSpace: "normal" }}>
-                              {resposta}
-                            </IonLabel>
-                            <IonRadio slot="start" value={resposta} />
-                          </IonItem>
-                        )
-                      )}
-                  </IonRadioGroup>
-                </IonItem>
+                  <div style={{ marginTop: "1.5rem" }}>
+                    <IonRadioGroup
+                      style={{
+                        width: "50%",
+                        whiteSpace: "normal",
+                      }}
+                      value={respostas[perguntaIndex]}
+                      onIonChange={(e) =>
+                        handleRespostaChange(perguntaIndex, e.detail.value)
+                      }
+                    >
+                      {perguntaIndex == 0 &&
+                        inqueritos[inqueritoSelecionado].respostas1.map(
+                          (resposta, respostaID) => (
+                            <IonItem key={respostaID}>
+                              <IonLabel style={{ whiteSpace: "normal" }}>
+                                {resposta}
+                              </IonLabel>
+                              <IonRadio slot="start" value={resposta} />
+                            </IonItem>
+                          )
+                        )}
+                      {perguntaIndex === 1 &&
+                        inqueritos[inqueritoSelecionado].respostas2.length >
+                          0 &&
+                        inqueritos[inqueritoSelecionado].respostas2.map(
+                          (resposta, respostaID) => (
+                            <IonItem key={respostaID}>
+                              <IonLabel style={{ whiteSpace: "normal" }}>
+                                {resposta}
+                              </IonLabel>
+                              <IonRadio slot="start" value={resposta} />
+                            </IonItem>
+                          )
+                        )}
+                    </IonRadioGroup>
+                  </div>
+                </div>
               )
             )}
           </IonList>
-          <IonButton className="buttone" onClick={handleSubmit}>
+          <IonButton
+            className="buttone"
+            style={{ marginTop: "20px" }}
+            onClick={handleSubmit}
+          >
             Enviar Respostas
           </IonButton>
           {/* Alerta de envio bem-sucedido */}
@@ -159,35 +200,53 @@ const Inqueritos: React.FC = () => {
   // Exibir lista de inquéritos
   return (
     <IonPage>
-      <IonHeader>
-        <IonToolbar color="primary">
+      <IonHeader class="ion-no-border">
+        <IonToolbar>
           <IonButtons slot="start">
-            <IonMenuButton />
+            <IonMenuButton color="dark" />
           </IonButtons>
-          <IonTitle>Lista de inquéritos</IonTitle>
         </IonToolbar>
       </IonHeader>
-      <div className="ion-padding">
-        <img src={questions} className="image" />
-        <p className="title">
-          Inquéritos concebidos para possibilitar que o cidadão expresse a sua
-          opinião sobre algum aspeto do município.
-        </p>
-      </div>
-      <IonContent>
-        <IonList className="lista">
+
+      <IonContent fullscreen className="ion-padding">
+        <IonHeader class="ion-no-border">
+          <IonToolbar>
+            <IonTitle style={{ marginLeft: "-12px" }} size="large">
+              <strong>Lista de inquéritos</strong>
+            </IonTitle>
+          </IonToolbar>
+          <div className="ion-padding">
+            <img src={questions} className="image" />
+            <p className="title">
+              Inquéritos concebidos para possibilitar que o cidadão expresse a
+              sua opinião sobre algum aspeto do município.
+            </p>
+          </div>
+        </IonHeader>
+
+        <IonList className="lista" style={{ marginTop: "20px" }}>
           {inqueritos.map((inquerito, index) => (
             <IonItem key={index}>
               <IonLabel
                 style={{
-                  fontSize: 19,
+                  fontSize: 20,
+                  marginBottom: "20px",
+                  whiteSpace: "normal",
+                  lineHeight: 1.4,
+                  display: "block",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
                 }}
+                onClick={() => selecionarInquerito(index)}
               >
                 {inquerito.nome}
               </IonLabel>
-              <IonButton onClick={() => selecionarInquerito(index)}>
-                Responder
-              </IonButton>
+              <IonIcon
+                aria-hidden="true"
+                style={{ padding: "20px", marginRight: "-1rem" }}
+                icon={inquerito.icon}
+                slot="end"
+              ></IonIcon>
             </IonItem>
           ))}
         </IonList>

@@ -9,7 +9,8 @@ import {
   IonButtons,
   IonMenuButton,
   IonIcon,
-  IonToolbar,IonRow,
+  IonToolbar,
+  IonRow,
   IonTitle,
   IonHeader,
   IonCard,
@@ -21,19 +22,21 @@ import { checkmark, close, ellipsisHorizontal } from "ionicons/icons";
 import speaker from "../assets/undraw_candidate_ubwv.svg";
 import "./css/promessas.css";
 import "./css/toolbar.css";
-import app from './firebaseConfig';
-import { getFirestore, collection, getDocs } from 'firebase/firestore';
+import app from "./firebaseConfig";
+import { getFirestore, collection, getDocs } from "firebase/firestore";
 
 const Promessas: React.FC = () => {
-  const [promises, setPromises] = useState<Array<{
-    id: string;
-    data: string;
-    titulo: string;
-    descricao: string;
-    estado: string;
-    completo: string;
-    color: string;
-  }>>([]);
+  const [promises, setPromises] = useState<
+    Array<{
+      id: string;
+      data: string;
+      titulo: string;
+      descricao: string;
+      estado: string;
+      completo: string;
+      color: string;
+    }>
+  >([]);
 
   const [selectedPromise, setSelectedPromise] = useState<string | null>(null);
 
@@ -46,7 +49,8 @@ const Promessas: React.FC = () => {
       const promisesData = promisesSnapshot.docs.map((doc) => {
         // Determine color based on the value of completo
         const color = doc.data().completo === "true" ? "success" : "danger";
-        const estado = doc.data().completo === "true" ? "Concluído" : "Por resolver";
+        const estado =
+          doc.data().completo === "true" ? "Concluído" : "Por resolver";
 
         return {
           id: doc.id,
@@ -59,7 +63,7 @@ const Promessas: React.FC = () => {
         };
       });
 
-      console.log('Promises from Firestore:', promisesData);
+      console.log("Promises from Firestore:", promisesData);
       setPromises(promisesData);
     } catch (error) {
       console.error("Error fetching promises:", error);
@@ -89,7 +93,9 @@ const Promessas: React.FC = () => {
       <IonContent fullscreen className="ion-padding">
         <IonHeader class="ion-no-border">
           <IonToolbar>
-            <IonTitle style={{marginLeft:'-12px' }} size="large"><strong>Compromissos</strong></IonTitle>
+            <IonTitle style={{ marginLeft: "-12px" }} size="large">
+              <strong>Compromissos</strong>
+            </IonTitle>
           </IonToolbar>
           <div className="ion-padding">
             <img src={speaker} className="image" />
@@ -99,7 +105,7 @@ const Promessas: React.FC = () => {
           </div>
         </IonHeader>
 
-        <IonList style={{ marginTop: '20px' }}>
+        <IonList style={{ marginTop: "20px" }}>
           {promises.map((promise) => (
             <React.Fragment key={promise.id}>
               <IonItem onClick={() => handlePromiseClick(promise.id)}>
@@ -126,11 +132,17 @@ const Promessas: React.FC = () => {
                   </IonCardHeader>
                   <IonCardContent>
                     {promise.descricao}
-                    <IonRow style={{ marginTop: '5px' }}>
-  <strong style={{ marginRight: '5px' }}>Estado:</strong>{promise.estado}
-</IonRow>
+                    <IonRow style={{ marginTop: "5px" }}>
+                      <strong style={{ marginRight: "5px" }}>Estado:</strong>
+                      {promise.estado}
+                    </IonRow>
 
-                    <IonRow style={{marginTop:'5px'}}><strong style={{ marginRight: '5px' }}>Resolver até  </strong>  {promise.data}</IonRow>
+                    <IonRow style={{ marginTop: "5px" }}>
+                      <strong style={{ marginRight: "5px" }}>
+                        Resolver até{" "}
+                      </strong>{" "}
+                      {promise.data}
+                    </IonRow>
                   </IonCardContent>
                 </IonCard>
               )}
