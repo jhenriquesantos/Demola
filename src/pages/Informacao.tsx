@@ -89,7 +89,7 @@ const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
             const [selectedReuniao, setSelectedReuniao] = useState<Reuniao | null>(initialReuniaoState);
               const [editais, setEditais] = useState<Edital[]>([]);
              
-              let editalData: string | null = null;
+            
 
                 const fetchExecutivo = async () => {
                 try {
@@ -204,10 +204,8 @@ const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
                           if (data && data.edital) {
                               console.log("Edital do mês", mes, ":", data.edital);
                               editalData = data.edital; // Armazena o edital na variável global
-                              console.log(editalData);
-                              
-                              // Chama handleDownloadClick somente se editalData estiver definido
-                            
+                              console.log("editalData:", editalData); // Adiciona um log para verificar editalData
+                              handleDownloadClick();
                           } else {
                               console.log("Nenhum edital encontrado para o mês", mes);
                           }
@@ -216,31 +214,32 @@ const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
                       console.error(`Erro ao buscar edital do mês ${mes}:`, error);
                   }
               };
-        
+              
+              const handleDownloadClick = () => {
+                console.log("Chamada psdsdara handleDownloadClick");
+                if (editalData !== null) {
+                    window.open(editalData); 
+                } else {
+                    console.error("Não há edital disponível para download.");
+                }
+            };
             
-            const handleDownloadClick = async () => {
-              try {
-                  if (!editalData) {
-                      throw new Error("Nenhum edital disponível para download.");
-                  }
-                  
-                  // Abre o URL do arquivo em uma nova aba para download
-                  window.open(editalData); 
-              } catch (error) {
-                  console.error("Erro ao abrir o URL de download do arquivo:", error);
-              }
-          };
-          
+              
+              let editalData: string | null = null;
               
 
 
                 const handleMonthClick = (mes: string) => {
                 fetchReunioesDoMes(mes);
-                fetchEdital(mes);
                 
-              
+                setSelectedMonth(mes);
                 };
 
+                const handleMonthClick2 = () => {
+                  if (selectedMonth) {
+                      fetchEdital(selectedMonth);
+                  }
+              };
 
                 const handleReuniaoClick = (reuniao: Reuniao) => {
                 setSelectedReuniao(reuniao);
@@ -456,7 +455,11 @@ const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
                                 </IonButtons>
                               </IonToolbar>
                             </IonHeader>
-
+                            
+                            <IonItem>
+                              <IonLabel><strong>Edital: </strong></IonLabel>
+                              <IonButton onClick={handleMonthClick2}>Download</IonButton>
+                            </IonItem>
                             <IonContent className="ion-padding">
                            
 
