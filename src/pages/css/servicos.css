@@ -53,3 +53,6 @@ ion-card-subtitle {
   background: url(/public/assets/nublado.jpg) no-repeat center center fixed;
   background-size: cover;
 }
+.transparent-card {
+  background: transparent;
+}
