@@ -349,7 +349,6 @@ const Servicos: React.FC = () => {
 
           {activeSegment === "weather" && (
             <motion.div
-              className="motion"
               initial={{ scale: 0.6 }}
               animate={{
                 scale: 1,
@@ -387,8 +386,8 @@ const Servicos: React.FC = () => {
 
                         <IonCardContent>
                           {weather && (
-                            <IonList lines="none">
-                              <IonItem>
+                            <IonList lines="none" className="transparent-card">
+                              <IonItem className="transparent-card">
                                 <IonLabel>Temperatura:</IonLabel>
                                 <IonGrid className="ion-text-end">
                                   <IonRow>
