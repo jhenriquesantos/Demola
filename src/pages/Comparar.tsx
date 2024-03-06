@@ -161,7 +161,7 @@ const [airPollutionData, setAirPollutionData] = useState<number[]>([]);
                   <IonContent fullscreen className="ion-padding">
                     <IonHeader class="ion-no-border">
                       <IonToolbar>
-                        <IonTitle style={{marginLeft:'-12px' }} size="large"><strong>Estastísticas</strong></IonTitle>
+                        <IonTitle style={{marginLeft:'-12px' }} size="large"><strong>Estatísticas</strong></IonTitle>
                       </IonToolbar>
                     </IonHeader>
                     <IonGrid>

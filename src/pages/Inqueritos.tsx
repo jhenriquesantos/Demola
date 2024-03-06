@@ -98,7 +98,7 @@ const Inqueritos: React.FC = () => {
         <IonHeader class="ion-no-border">
           <IonToolbar>
             <IonButtons slot="start">
-              <IonBackButton defaultHref="/" />
+              <IonBackButton defaultHref="/Inqueritos" />
             </IonButtons>
           </IonToolbar>
         </IonHeader>

@@ -36,6 +36,7 @@ import { getFirestore, collection, getDocs,where,setDoc,doc,getDoc } from 'fireb
 import { getAuth, signOut, onAuthStateChanged } from "firebase/auth";
 import app from './firebaseConfig';
 import { query, orderBy, limit } from 'firebase/firestore';
+import { getStorage, ref, getDownloadURL } from "firebase/storage";
 
 Modal.setAppElement('#root');
 interface Category {
@@ -57,6 +58,17 @@ id: string;
 assunto: string;
 resolucao: string;
 
+
+}
+
+interface Edital {
+id: string;
+caminhoArquivo: string;
+}
+
+interface DocumentData {
+edital: string; // Assuming 'edital' is a string property
+// Add other properties if needed
 }
 
 const Informacao: React.FC = () => {
@@ -75,201 +87,246 @@ const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
           const [reunioesDoMes, setReunioesDoMes] = useState<Reuniao[]>([]);
             const initialReuniaoState: Reuniao | null = null;
             const [selectedReuniao, setSelectedReuniao] = useState<Reuniao | null>(initialReuniaoState);
+              const [editais, setEditais] = useState<Edital[]>([]);
+             
+              let editalData: string | null = null;
 
-              const fetchExecutivo = async () => {
+                const fetchExecutivo = async () => {
+                try {
+                const db = getFirestore(app);
+                const newsCollection = collection(db, "Executivo");
+                const querySnapshot = await getDocs(newsCollection);
+
+                const newsExecutivo: ExecutivoMember[] = querySnapshot.docs.map((doc) => {
+                const data = doc.data();
+                return {
+                id: doc.id,
+                nome: data.nome || "",
+                areas: data.areas || "",
+                imagem: data.imagem || "",
+                email: data.email || "",
+                funcao: data.funcao || "",
+                partido: data.partido || "",
+                };
+                });
+
+                // Reordena a lista de membros do executivo
+                const orderedExecutivo = reorderExecutivo(newsExecutivo);
+                // Atualiza o estado com a lista reordenada
+                setExecutivo(orderedExecutivo);
+
+                } catch (error) {
+                console.error("Erro ao buscar dados:", error);
+                }
+                };
+
+                useEffect(() => {
+                fetchExecutivo();
+                }, []);
+
+
+
+
+
+
+                const fetchMesesDisponiveis = async () => {
+                try {
+                const db = getFirestore(app);
+                const reunioesCollection = collection(db, "ReunioesCamara");
+                const querySnapshot = await getDocs(reunioesCollection);
+
+                const meses = querySnapshot.docs.map((doc) => doc.id);
+
+                console.log(meses); // Verifique os meses recuperados
+                setMesesDisponiveis(meses);
+                } catch (error) {
+                console.error("Erro ao buscar meses disponíveis:", error);
+                }
+                };
+
+                useEffect(() => {
+                // Buscar os meses disponíveis
+                fetchMesesDisponiveis();
+                }, []);
+
+                const fetchReunioesDoMes = async (mes: string) => {
+                try {
+                const db = getFirestore(app);
+                const reunioesCollection = collection(db, "ReunioesCamara", mes, "Reuniao");
+                const querySnapshot = await getDocs(reunioesCollection);
+
+                const reunioes: Reuniao[] = querySnapshot.docs.map((doc) => {
+                const data = doc.data();
+                return {
+                id: doc.id,
+                assunto: data.Assunto || "",
+                resolucao: data.Resolucao || []
+                };
+                });
+
+                reunioes.forEach(reuniao => {
+                if (Array.isArray(reuniao.resolucao)) {
+                reuniao.resolucao = reuniao.resolucao.map((resolucaoItem: string) => {
+                const resolucaoArray = resolucaoItem.split('/');
+                const freguesia = resolucaoArray[0] || "";
+                const valor = resolucaoArray[1] || "";
+                const descricao = resolucaoArray[2] || "";
+                return `${freguesia}/${valor}/${descricao}`;
+                }).join('; '); // Separador para unir as resoluções processadas
+                }
+                });
+
+                setReunioesDoMes(reunioes);
+                setSelectedMonth(mes);
+
+                // Se houver reuniões para este mês, selecione a primeira reunião
+                if (reunioes.length > 0) {
+                setSelectedReuniao(reunioes[0]);
+                } else {
+                setSelectedReuniao(null);
+                }
+
+                console.log(reunioes);
+                } catch (error) {
+                console.error(`Erro ao buscar reuniões do mês ${mes}:`, error);
+                }
+                };
+
+               
+                const fetchEdital = async (mes: string) => {
+                  try {
+                      const db = getFirestore(app);
+                      const mesDocRef = doc(db, "ReunioesCamara", mes);
+                      const docSnap = await getDoc(mesDocRef);
+              
+                      if (docSnap.exists()) {
+                          const data = docSnap.data() as DocumentData;
+                          if (data && data.edital) {
+                              console.log("Edital do mês", mes, ":", data.edital);
+                              editalData = data.edital; // Armazena o edital na variável global
+                              console.log(editalData);
+                              
+                              // Chama handleDownloadClick somente se editalData estiver definido
+                            
+                          } else {
+                              console.log("Nenhum edital encontrado para o mês", mes);
+                          }
+                      }
+                  } catch (error) {
+                      console.error(`Erro ao buscar edital do mês ${mes}:`, error);
+                  }
+              };
+        
+            
+            const handleDownloadClick = async () => {
               try {
-              const db = getFirestore(app);
-              const newsCollection = collection(db, "Executivo");
-              const querySnapshot = await getDocs(newsCollection);
-
-              const newsExecutivo: ExecutivoMember[] = querySnapshot.docs.map((doc) => {
-              const data = doc.data();
-              return {
-              id: doc.id,
-              nome: data.nome || "",
-              areas: data.areas || "",
-              imagem: data.imagem || "",
-              email: data.email || "",
-              funcao: data.funcao || "",
-              partido: data.partido || "",
-              };
-              });
-
-              // Reordena a lista de membros do executivo
-              const orderedExecutivo = reorderExecutivo(newsExecutivo);
-              // Atualiza o estado com a lista reordenada
-              setExecutivo(orderedExecutivo);
-
+                  if (!editalData) {
+                      throw new Error("Nenhum edital disponível para download.");
+                  }
+                  
+                  // Abre o URL do arquivo em uma nova aba para download
+                  window.open(editalData); 
               } catch (error) {
-              console.error("Erro ao buscar dados:", error);
+                  console.error("Erro ao abrir o URL de download do arquivo:", error);
               }
-              };
-
-              useEffect(() => {
-              fetchExecutivo();
-              }, []);
+          };
+          
+              
 
 
+                const handleMonthClick = (mes: string) => {
+                fetchReunioesDoMes(mes);
+                fetchEdital(mes);
+                
+              
+                };
 
 
+                const handleReuniaoClick = (reuniao: Reuniao) => {
+                setSelectedReuniao(reuniao);
+                };
 
+                const reorderExecutivo = (executivoArray: ExecutivoMember[]) => {
+                // Filtra o membro com a função "Presidente da Câmara"
+                const presidente = executivoArray.find(member => member.funcao === "Presidente da Câmara");
 
-              const fetchMesesDisponiveis = async () => {
-              try {
-              const db = getFirestore(app);
-              const reunioesCollection = collection(db, "ReunioesCamara");
-              const querySnapshot = await getDocs(reunioesCollection);
+                // Filtra o membro com a função "Vice-presidente"
+                const vicepresidente = executivoArray.find(member =>
+                member.funcao.toLowerCase().includes("Vice-presidente"));
 
-              const meses = querySnapshot.docs.map((doc) => doc.id);
+                // Filtra os membros que não são "Presidente da Câmara" ou "Vice-presidente"
+                const outrosMembros = executivoArray.filter(member => member.funcao !== "Presidente da Câmara" &&
+                member.funcao !== "Vice-presidente");
 
-              console.log(meses); // Verifique os meses recuperados
-              setMesesDisponiveis(meses);
-              } catch (error) {
-              console.error("Erro ao buscar meses disponíveis:", error);
-              }
-              };
+                // Constrói a lista de membros reordenada
+                let orderedExecutivo: ExecutivoMember[] = [];
 
-              useEffect(() => {
-              // Buscar os meses disponíveis
-              fetchMesesDisponiveis();
-              }, []);
+                if (presidente) {
+                orderedExecutivo.push(presidente);
+                }
 
-              const fetchReunioesDoMes = async (mes: string) => {
-              try {
-              const db = getFirestore(app);
-              const reunioesCollection = collection(db, "ReunioesCamara", mes, "Reuniao");
-              const querySnapshot = await getDocs(reunioesCollection);
+                if (vicepresidente) {
+                orderedExecutivo.push(vicepresidente);
+                }
 
-              const reunioes: Reuniao[] = querySnapshot.docs.map((doc) => {
-              const data = doc.data();
-              return {
-              id: doc.id,
-              assunto: data.Assunto || "",
-              resolucao: data.Resolucao || []
-              };
-              });
+                orderedExecutivo = orderedExecutivo.concat(outrosMembros);
 
-              reunioes.forEach(reuniao => {
-              if (Array.isArray(reuniao.resolucao)) {
-              reuniao.resolucao = reuniao.resolucao.map((resolucaoItem: string) => {
-              const resolucaoArray = resolucaoItem.split('/');
-              const freguesia = resolucaoArray[0] || "";
-              const valor = resolucaoArray[1] || "";
-              const descricao = resolucaoArray[2] || "";
-              return `${freguesia}/${valor}/${descricao}`;
-              }).join('; '); // Separador para unir as resoluções processadas
-              }
-              });
-
-              setReunioesDoMes(reunioes);
-              setSelectedMonth(mes);
-
-              // Se houver reuniões para este mês, selecione a primeira reunião
-              if (reunioes.length > 0) {
-              setSelectedReuniao(reunioes[0]);
-              } else {
-              setSelectedReuniao(null);
-              }
-
-              console.log(reunioes);
-              } catch (error) {
-              console.error(`Erro ao buscar reuniões do mês ${mes}:`, error);
-              }
-              };
+                return orderedExecutivo;
+                };
 
 
 
+                const handleSelectCategory = (index: number) => {
+                setSelectedCategory(index);
+                };
 
-              const handleMonthClick = (mes: string) => {
-              fetchReunioesDoMes(mes);
-              };
+                const exemplosDeCategorias: Category[] = [
+                {
+                id: 1,
+                title: "Executivo",
+                content: "Detalhes sobre o Poder Executivo e suas funções.",
+                },
+                ];
+                const customStyles = {
 
-
-              const handleReuniaoClick = (reuniao: Reuniao) => {
-              setSelectedReuniao(reuniao);
-              };
-
-              const reorderExecutivo = (executivoArray: ExecutivoMember[]) => {
-              // Filtra o membro com a função "Presidente da Câmara"
-              const presidente = executivoArray.find(member => member.funcao === "Presidente da Câmara");
-
-              // Filtra o membro com a função "Vice-presidente"
-              const vicepresidente = executivoArray.find(member =>
-              member.funcao.toLowerCase().includes("Vice-presidente"));
-
-              // Filtra os membros que não são "Presidente da Câmara" ou "Vice-presidente"
-              const outrosMembros = executivoArray.filter(member => member.funcao !== "Presidente da Câmara" &&
-              member.funcao !== "Vice-presidente");
-
-              // Constrói a lista de membros reordenada
-              let orderedExecutivo: ExecutivoMember[] = [];
-
-              if (presidente) {
-              orderedExecutivo.push(presidente);
-              }
-
-              if (vicepresidente) {
-              orderedExecutivo.push(vicepresidente);
-              }
-
-              orderedExecutivo = orderedExecutivo.concat(outrosMembros);
-
-              return orderedExecutivo;
-              };
-
-
-
-              const handleSelectCategory = (index: number) => {
-              setSelectedCategory(index);
-              };
-
-              const exemplosDeCategorias: Category[] = [
-              {
-              id: 1,
-              title: "Executivo",
-              content: "Detalhes sobre o Poder Executivo e suas funções.",
-              },
-              ];
-              const customStyles = {
-
-              content: {
-              border: 'none', // Remover a borda
-              padding: '0', // Remover o preenchimento interno
-              boxShadow: 'none !important', // Remover a sombra usando !important para garantir precedência
-              },
-              };
-              return (
-              <IonPage>
-                <IonHeader class="ion-no-border">
-                  <IonToolbar>
-                    <IonButtons slot="start">
-                      <IonMenuButton color="dark" />
-                    </IonButtons>
-
-                  </IonToolbar>
-                </IonHeader>
-
-                <IonContent fullscreen className="ion-padding">
+                content: {
+                border: 'none', // Remover a borda
+                padding: '0', // Remover o preenchimento interno
+                boxShadow: 'none !important', // Remover a sombra usando !important para garantir precedência
+                },
+                };
+                return (
+                <IonPage>
                   <IonHeader class="ion-no-border">
                     <IonToolbar>
-                      <IonTitle style={{marginLeft:'-17px'}} size="large"><strong>Governo local</strong></IonTitle>
+                      <IonButtons slot="start">
+                        <IonMenuButton color="dark" />
+                      </IonButtons>
+
                     </IonToolbar>
                   </IonHeader>
 
+                  <IonContent fullscreen className="ion-padding">
+                    <IonHeader class="ion-no-border">
+                      <IonToolbar>
+                        <IonTitle style={{marginLeft:'-17px'}} size="large"><strong>Governo local</strong></IonTitle>
+                      </IonToolbar>
+                    </IonHeader>
 
-                  <div className="ion-padding">
-                    <img src={letter} className="image" onClick={()=> setModalIsOpen(true)}
-                    />
 
-                    <p className="title" style={{ textAlign: "center" }}>
-                      Carta para os cidadãos
-                    </p>
-                  </div>
+                    <div className="ion-padding">
+                      <img src={letter} className="image" onClick={()=> setModalIsOpen(true)}
+                      />
 
-                  <Modal isOpen={modalIsOpen} onRequestClose={()=> setModalIsOpen(false)}
-                    style={customStyles}
-                    >
-                    <motion.div className="motion2" initial={{ y: 0, scale: 0, rotate: 180 }} animate={{
+                      <p className="title" style={{ textAlign: "center" }}>
+                        Carta para os cidadãos
+                      </p>
+                    </div>
+
+                    <Modal isOpen={modalIsOpen} onRequestClose={()=> setModalIsOpen(false)}
+                      style={customStyles}
+                      >
+                      <motion.div className="motion2" initial={{ y: 0, scale: 0, rotate: 180 }} animate={{
               y: 0,
               scale: 1,
               rotate: 0,
@@ -278,194 +335,202 @@ const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
               stiffness: 160,
               damping: 20,
             }}>
-                      <IonCard className="maincard">
-                        <IonCardTitle style={{ textAlign: "center", top: 15 }}>
-                          Presidência
-                        </IonCardTitle>
-                        <IonCardContent>
-                          <img src={viana} className="imageV"></img>
-                          <p>
-                            Caras e caros vianenses, caros visitantes, caros empresários
-                          </p>
-                          <p>
-                            Viana do Castelo é uma cidade que sabe acolher, conhecida pela
-                            hospitalidade que a carateriza. Seja para profissionais,
-                            visitantes, residentes ou turistas, este portal pretende ser
-                            mais um veículo de informação e interface entre o Município de
-                            Viana do Castelo e o mundo.
-                          </p>
-                          <p>
-                            Enquanto ferramenta de trabalho esperamos que encontre aqui
-                            toda a informação útil, como residente que fique a par do que
-                            a cidade e o concelho têm para oferecer para o dia a dia e
-                            que, enquanto turista chegue a Viana do Castelo e aqui
-                            encontre uma ferramenta para o guiar pelos nossos museus,
-                            pelas nossas paisagens e pelo nosso património.
-                          </p>
-                          <p>
-                            Este site é um espaço público, democrático e acessível a
-                            todos. Assim o queremos, tal como pautamos o nosso trabalho na
-                            Câmara Municipal.
-                          </p>
-                          <p>Sejam, pois, Bem-vindos a Viana do Castelo!</p>
-                          <p>O Presidente da Câmara Luís Nobre</p>
-                        </IonCardContent>
-                        <IonButton className="buttone" onClick={()=> setModalIsOpen(false)}
-                          >
-                          Retroceder
-                        </IonButton>
-                      </IonCard>
-                    </motion.div>
-                  </Modal>
-
-                  <IonCard style={{ marginTop: '50px' }}>
-                    <IonCardHeader class="ion-no-border">
-                      <IonRow
-                        style={{ display: 'flex', alignItems: 'center', borderBottom: '2px solid #ccc', marginTop: '20px' }}
-                        onClick={()=> setisInformacaoExpanded(!isInformacaoExpanded)}>
-                        <IonCardTitle style={{ marginBottom: '20px' }}>Executivo</IonCardTitle>
-                        <div style={{ marginLeft: 'auto' }}>
-                          <IonIcon icon={isInformacaoExpanded ? chevronUp : chevronDown} />
-                        </div>
-                      </IonRow>
-                      {isInformacaoExpanded && (
-                      <IonCardContent>
-                        {Executivo.map((member, index) => (
-                        <IonCard key={index}>
-                          <div style={{ marginTop: '30px' }} className="ion-text-center ion-align-items-center">
-                            <img src={member.imagem} className="shad" />
-                          </div>
-                          <IonCardHeader>
-                            <IonCardTitle>{member.nome}</IonCardTitle>
-                            <IonCardSubtitle>
-                              <IonChip outline={true} className="partido">
-                                {member.partido}
-                              </IonChip>
-                            </IonCardSubtitle>
-                          </IonCardHeader>
+                        <IonCard className="maincard">
+                          <IonCardTitle style={{ textAlign: "center", top: 15 }}>
+                            Presidência
+                          </IonCardTitle>
                           <IonCardContent>
-                            <IonGrid>
-                              <IonRow>
-                                <IonCol size="12">
-                                  <IonLabel>{member.funcao}</IonLabel>
-                                </IonCol>
-                              </IonRow>
-                              <IonRow>
-                                <IonCol size="12">
-                                  <IonLabel>
-                                    <strong>Áreas Funcionais: </strong>
-                                    {member.areas}
-                                  </IonLabel>
-                                </IonCol>
-                              </IonRow>
-                              <IonRow>
-                                <IonCol size="12">
-                                  <IonLabel>
-                                    <strong>Email: </strong>
-                                    {member.email}
-                                  </IonLabel>
-                                </IonCol>
-                              </IonRow>
-                            </IonGrid>
+                            <img src={viana} className="imageV"></img>
+                            <p>
+                              Caras e caros vianenses, caros visitantes, caros empresários
+                            </p>
+                            <p>
+                              Viana do Castelo é uma cidade que sabe acolher, conhecida pela
+                              hospitalidade que a carateriza. Seja para profissionais,
+                              visitantes, residentes ou turistas, este portal pretende ser
+                              mais um veículo de informação e interface entre o Município de
+                              Viana do Castelo e o mundo.
+                            </p>
+                            <p>
+                              Enquanto ferramenta de trabalho esperamos que encontre aqui
+                              toda a informação útil, como residente que fique a par do que
+                              a cidade e o concelho têm para oferecer para o dia a dia e
+                              que, enquanto turista chegue a Viana do Castelo e aqui
+                              encontre uma ferramenta para o guiar pelos nossos museus,
+                              pelas nossas paisagens e pelo nosso património.
+                            </p>
+                            <p>
+                              Este site é um espaço público, democrático e acessível a
+                              todos. Assim o queremos, tal como pautamos o nosso trabalho na
+                              Câmara Municipal.
+                            </p>
+                            <p>Sejam, pois, Bem-vindos a Viana do Castelo!</p>
+                            <p>O Presidente da Câmara Luís Nobre</p>
                           </IonCardContent>
+                          <IonButton className="buttone" onClick={()=> setModalIsOpen(false)}
+                            >
+                            Retroceder
+                          </IonButton>
                         </IonCard>
-                        ))}
-                      </IonCardContent>
-                      )}
-                      <IonRow
-                        style={{ display: 'flex', alignItems: 'center', borderBottom: '2px solid #ccc', marginTop: '20px' }}
-                        onClick={()=> setisReuniaoExpanded(!isReuniaoExpanded)}>
-                        <IonCardTitle style={{ marginBottom: '20px' }}>Reuniões de Câmara</IonCardTitle>
-                        <div style={{ marginLeft: 'auto' }}>
-                          <IonIcon icon={isReuniaoExpanded ? chevronUp : chevronDown} />
-                        </div>
-                      </IonRow>
-                      {isReuniaoExpanded && (
-                      <IonCardContent>
-                        <IonList style={{ display: 'flex', flexDirection: 'column' }}>
-                          {order.map((mes) => (
-                          mesesDisponiveis.includes(mes) && (
-                          <IonButton key={mes} onClick={()=> handleMonthClick(mes)}>{mes}</IonButton>
-                          )
-                          ))}
-                        </IonList>
+                      </motion.div>
+                    </Modal>
 
-                        <IonModal isOpen={selectedMonth !==null} onDidDismiss={()=> setSelectedMonth(null)}>
-                          <IonHeader>
-                            <IonToolbar>
-                              <IonTitle>Detalhes da Reunião</IonTitle>
-                              <IonButtons slot="end">
-                                <IonButton onClick={()=> setSelectedMonth(null)}>Fechar</IonButton>
-                              </IonButtons>
-                            </IonToolbar>
-                          </IonHeader>
-                          <IonContent className="ion-padding">
-                            {reunioesDoMes.map((reuniao, index) => (
-                            <div key={reuniao.id} onClick={()=> handleReuniaoClick(reuniao)}>
-                              <IonCard>
-                                <IonCardContent>
-                                  <IonLabel style={{ display: "block", marginBottom: "17px", color:"black" }}>
-                                    <strong>Ponto {index +
-                                      1}:</strong>
-                                    <h2 style={{ marginTop: "10px" }}>{reuniao.assunto}</h2>
-                                  </IonLabel>
-                                  {selectedReuniao && selectedReuniao.id === reuniao.id && (
-                                  <div>
-                                    <IonLabel style={{ display: "block", marginTop: "30px" , color:"black" }}>
-                                      <h2><strong>Resolução:</strong></h2>
-                                    </IonLabel>
-                                    {reuniao.resolucao.split(';').map((resolucaoItem, index) => {
-                                    if (resolucaoItem.includes('/')) {
-                                    const [freguesia, valor, descricao] = resolucaoItem.split('/');
-                                    return (
-                                    <div key={index}>
-                                      <IonItem lines="none">
-                                        <IonLabel style={{ whiteSpace: 'normal' }}>
-                                          <strong>Freguesia:</strong> {freguesia}
-                                        </IonLabel>
-                                      </IonItem>
-                                      <IonItem lines="none">
-                                        <IonLabel style={{ whiteSpace: 'normal', marginTop:"-5px"}}>
-                                          <strong>Descrição:</strong>{descricao}
-                                        </IonLabel>
-                                      </IonItem>
-                                      <IonItem>
-                                        <IonLabel style={{ whiteSpace: 'normal', marginTop:"-20px" }}>
-                                          <strong>Valor:</strong> {valor}
-                                        </IonLabel>
-                                      </IonItem>
-                                    </div>
-                                    );
-                                    } else {
-                                    return (
-                                    <div key={index}>
-                                      <IonItem lines="none">
-                                        <IonLabel style={{ whiteSpace: 'normal' }}>
-                                        {resolucaoItem}
-                                        </IonLabel>
-                                      </IonItem>
-                                    </div>
-                                    );
-                                    }
-                                    })}
-                                  </div>
-                                  )}
-                                </IonCardContent>
-                              </IonCard>
+                    <IonCard style={{ marginTop: '50px' }}>
+                      <IonCardHeader class="ion-no-border">
+                        <IonRow
+                          style={{ display: 'flex', alignItems: 'center', borderBottom: '2px solid #ccc', marginTop: '20px' }}
+                          onClick={()=> setisInformacaoExpanded(!isInformacaoExpanded)}>
+                          <IonCardTitle style={{ marginBottom: '20px' }}>Executivo</IonCardTitle>
+                          <div style={{ marginLeft: 'auto' }}>
+                            <IonIcon icon={isInformacaoExpanded ? chevronUp : chevronDown} />
+                          </div>
+                        </IonRow>
+                        {isInformacaoExpanded && (
+                        <IonCardContent>
+                          {Executivo.map((member, index) => (
+                          <IonCard key={index}>
+                            <div style={{ marginTop: '30px' }} className="ion-text-center ion-align-items-center">
+                              <img src={member.imagem} className="shad" />
                             </div>
+                            <IonCardHeader>
+                              <IonCardTitle>{member.nome}</IonCardTitle>
+                              <IonCardSubtitle>
+                                <IonChip outline={true} className="partido">
+                                  {member.partido}
+                                </IonChip>
+                              </IonCardSubtitle>
+                            </IonCardHeader>
+                            <IonCardContent>
+                              <IonGrid>
+                                <IonRow>
+                                  <IonCol size="12">
+                                    <IonLabel>{member.funcao}</IonLabel>
+                                  </IonCol>
+                                </IonRow>
+                                <IonRow>
+                                  <IonCol size="12">
+                                    <IonLabel>
+                                      <strong>Áreas Funcionais: </strong>
+                                      {member.areas}
+                                    </IonLabel>
+                                  </IonCol>
+                                </IonRow>
+                                <IonRow>
+                                  <IonCol size="12">
+                                    <IonLabel>
+                                      <strong>Email: </strong>
+                                      {member.email}
+                                    </IonLabel>
+                                  </IonCol>
+                                </IonRow>
+                              </IonGrid>
+                            </IonCardContent>
+                          </IonCard>
+                          ))}
+                        </IonCardContent>
+                        )}
+                        <IonRow
+                          style={{ display: 'flex', alignItems: 'center', borderBottom: '2px solid #ccc', marginTop: '20px' }}
+                          onClick={()=> setisReuniaoExpanded(!isReuniaoExpanded)}>
+                          <IonCardTitle style={{ marginBottom: '20px' }}>Reuniões de Câmara</IonCardTitle>
+                          <div style={{ marginLeft: 'auto' }}>
+                            <IonIcon icon={isReuniaoExpanded ? chevronUp : chevronDown} />
+                          </div>
+                        </IonRow>
+                        {isReuniaoExpanded && (
+                        <IonCardContent>
+                          <IonList style={{ display: 'flex', flexDirection: 'column' }}>
+                            {order.map((mes) => (
+                            mesesDisponiveis.includes(mes) && (
+                            <IonButton key={mes} onClick={()=> handleMonthClick(mes)}>{mes}</IonButton>
+                            )
                             ))}
+                          </IonList>
 
-                          </IonContent>
-                        </IonModal>
-                      </IonCardContent>
+                          <IonModal isOpen={selectedMonth !==null} onDidDismiss={()=> setSelectedMonth(null)}>
+                            <IonHeader>
+                              <IonToolbar>
+                                <IonTitle>Detalhes da Reunião</IonTitle>
+                                <IonButtons slot="end">
+                                  <IonButton onClick={()=> setSelectedMonth(null)}>Fechar</IonButton>
+                                </IonButtons>
+                              </IonToolbar>
+                            </IonHeader>
 
-                      )}
-                    </IonCardHeader>
+                            <IonContent className="ion-padding">
+                           
 
-                  </IonCard>
+                                {reunioesDoMes.map((reuniao, index) => (
+                              <div key={reuniao.id} onClick={()=> handleReuniaoClick(reuniao)}>
+                                <IonCard>
+                                  <IonCardContent>
 
-                </IonContent>
-              </IonPage>
-              );
-              };
-              export default Informacao;
+
+
+                                    <IonLabel style={{ display: "block", marginBottom: "17px", color: "black" }}>
+                                      <strong>Ponto {index + 1}:</strong>
+                                      <h2 style={{ marginTop: "10px" }}>{reuniao.assunto}</h2>
+                                    </IonLabel>
+
+                                    {selectedReuniao && selectedReuniao.id === reuniao.id && (
+                                    <div>
+
+                                      <IonLabel style={{ display: "block", marginTop: "30px", color: "black" }}>
+                                        <h2><strong>Resolução:</strong></h2>
+                                      </IonLabel>
+                                      {reuniao.resolucao.split(';').map((resolucaoItem, index) => {
+                                      if (resolucaoItem.includes('/')) {
+                                      const [freguesia, valor, descricao] = resolucaoItem.split('/');
+                                      return (
+                                      <div key={index}>
+                                        <IonItem lines="none">
+                                          <IonLabel style={{ whiteSpace: 'normal' }}>
+                                            <strong>Freguesia:</strong> {freguesia}
+                                          </IonLabel>
+                                        </IonItem>
+                                        <IonItem lines="none">
+                                          <IonLabel style={{ whiteSpace: 'normal', marginTop: "-5px" }}>
+                                            <strong>Descrição:</strong>{descricao}
+                                          </IonLabel>
+                                        </IonItem>
+                                        <IonItem>
+                                          <IonLabel style={{ whiteSpace: 'normal', marginTop: "-20px" }}>
+                                            <strong>Valor:</strong> {valor}
+                                          </IonLabel>
+                                        </IonItem>
+                                      </div>
+                                      );
+                                      } else {
+                                      return (
+                                      <div key={index}>
+                                        <IonItem lines="none">
+                                          <IonLabel style={{ whiteSpace: 'normal' }}>
+                                            {resolucaoItem}
+                                          </IonLabel>
+                                        </IonItem>
+                                      </div>
+                                      );
+                                      }
+                                      })}
+                                    </div>
+                                    )}
+                                  </IonCardContent>
+                                </IonCard>
+                              </div>
+                              ))}
+
+                            </IonContent>
+                          </IonModal>
+
+                        </IonCardContent>
+
+                        )}
+                      </IonCardHeader>
+
+                    </IonCard>
+
+                  </IonContent>
+                </IonPage>
+                );
+                };
+                export default Informacao;
